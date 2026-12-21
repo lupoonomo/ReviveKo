@@ -35,9 +35,18 @@ impl Default for SpotifyState {
 }
 
 #[derive(Clone, Serialize)]
-pub struct VizPayload {
-  pub freq: Vec<u8>,
-  pub wave: Vec<u8>,
+#[serde(rename_all = "camelCase")]
+pub struct SpotifyStateEvent {
+  pub detected: bool,
+  pub playing: bool,
+  pub title: String,
+  pub artist: String,
+  pub album: String,
+  pub position: f64,
+  pub duration: f64,
+  pub cover_changed: bool,
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub cover_data_url: Option<String>,
 }
 
 static LOOPBACK_ACTIVE: AtomicBool = AtomicBool::new(false);
@@ -50,7 +59,7 @@ pub fn set_window_minimized(minimized: bool) {
 }
 
 #[tauri::command]
-pub fn get_spotify_state() -> SpotifyState {
+pub async fn get_spotify_state() -> SpotifyState {
   CURRENT_SPOTIFY_STATE
     .lock()
     .map(|g| g.clone())
@@ -63,10 +72,12 @@ pub fn set_loopback_active(active: bool) {
 }
 
 #[tauri::command]
-pub fn spotify_control(action: String) -> Result<(), String> {
+pub async fn spotify_control(action: String) -> Result<(), String> {
   #[cfg(target_os = "windows")]
   {
-    control_spotify_smtc(&action)
+    tauri::async_runtime::spawn_blocking(move || control_spotify_smtc(&action))
+      .await
+      .map_err(|e| e.to_string())?
   }
   #[cfg(not(target_os = "windows"))]
   {
@@ -97,20 +108,20 @@ pub fn start_spotify_services(app: AppHandle) {
 #[cfg(target_os = "windows")]
 fn find_spotify_session(
   manager: &windows::Media::Control::GlobalSystemMediaTransportControlsSessionManager,
-) -> Option<windows::Media::Control::GlobalSystemMediaTransportControlsSession> {
-  let sessions = manager.GetSessions().ok()?;
-  let count = sessions.Size().ok()?;
+) -> Result<Option<windows::Media::Control::GlobalSystemMediaTransportControlsSession>, ()> {
+  let sessions = manager.GetSessions().map_err(|_| ())?;
+  let count = sessions.Size().map_err(|_| ())?;
   for i in 0..count {
     if let Ok(session) = sessions.GetAt(i) {
       if let Ok(app_id) = session.SourceAppUserModelId() {
         let id_lower = app_id.to_string().to_lowercase();
         if id_lower.contains("spotify") {
-          return Some(session);
+          return Ok(Some(session));
         }
       }
     }
   }
-  None
+  Ok(None)
 }
 
 #[cfg(target_os = "windows")]
@@ -118,15 +129,16 @@ fn control_spotify_smtc(action: &str) -> Result<(), String> {
   use windows::Media::Control::GlobalSystemMediaTransportControlsSessionManager;
   use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_MULTITHREADED};
 
-  unsafe {
-    let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-  }
+  let com_init = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED).is_ok() };
   let result = (|| -> Result<(), String> {
     let manager = GlobalSystemMediaTransportControlsSessionManager::RequestAsync()
       .map_err(|e| e.to_string())?
       .get()
       .map_err(|e| e.to_string())?;
-    let session = find_spotify_session(&manager).ok_or("Spotify session not found")?;
+    let session = find_spotify_session(&manager)
+      .ok()
+      .flatten()
+      .ok_or("Spotify session not found")?;
     match action {
       "play_pause" => {
         let _ = session.TryTogglePlayPauseAsync().map_err(|e| e.to_string())?.get();
@@ -147,8 +159,10 @@ fn control_spotify_smtc(action: &str) -> Result<(), String> {
     }
     Ok(())
   })();
-  unsafe {
-    CoUninitialize();
+  if com_init {
+    unsafe {
+      CoUninitialize();
+    }
   }
   result
 }
@@ -201,6 +215,9 @@ fn run_smtc_watcher(app: AppHandle) {
 
   let mut last_state = SpotifyState::default();
   let mut last_track_key = String::new();
+  let mut last_emitted_track_key = String::new();
+  let mut last_emit_time = Instant::now();
+  let mut last_emitted_pos = 0.0f64;
   let mut cached_cover: Option<String> = None;
   let mut cached_manager: Option<GlobalSystemMediaTransportControlsSessionManager> = None;
 
@@ -216,11 +233,16 @@ fn run_smtc_watcher(app: AppHandle) {
         .and_then(|op| op.get().ok());
     }
 
+    let mut manager_failed = false;
     let next_state = (|| -> Option<SpotifyState> {
       let manager = cached_manager.as_ref()?;
       let session = match find_spotify_session(manager) {
-        Some(s) => s,
-        None => return None,
+        Ok(Some(s)) => s,
+        Ok(None) => return None,
+        Err(()) => {
+          manager_failed = true;
+          return None;
+        }
       };
 
       let playback_info = session.GetPlaybackInfo().ok()?;
@@ -264,20 +286,79 @@ fn run_smtc_watcher(app: AppHandle) {
     })()
     .unwrap_or_default();
 
+    if manager_failed {
+      cached_manager = None;
+    }
+
     if !next_state.detected {
       last_track_key.clear();
       cached_cover = None;
     }
 
+    let meta_changed = next_state.detected != last_state.detected
+      || next_state.playing != last_state.playing
+      || next_state.title != last_state.title
+      || next_state.artist != last_state.artist
+      || next_state.album != last_state.album
+      || (next_state.duration - last_state.duration).abs() > 0.25;
+
+    let cover_changed = next_track_key_changed(&last_track_key, &last_emitted_track_key, next_state.detected)
+      || next_state.cover_data_url != last_state.cover_data_url;
+
+    let expected_pos = if next_state.playing && last_state.playing {
+      last_emitted_pos + last_emit_time.elapsed().as_secs_f64()
+    } else {
+      last_emitted_pos
+    };
+    let pos_jumped = (next_state.position - expected_pos).abs() > 1.5;
+    let periodic_sync = next_state.detected
+      && next_state.playing
+      && last_emit_time.elapsed() >= Duration::from_secs(5);
+
     if next_state != last_state {
-      last_state = next_state.clone();
       if let Ok(mut guard) = CURRENT_SPOTIFY_STATE.lock() {
         *guard = next_state.clone();
       }
-      let _ = app.emit("spotify-state", &next_state);
+      last_state = next_state.clone();
     }
 
-    std::thread::sleep(Duration::from_millis(450));
+    if meta_changed || cover_changed || pos_jumped || periodic_sync {
+      last_emitted_track_key = if next_state.detected {
+        last_track_key.clone()
+      } else {
+        String::new()
+      };
+      last_emitted_pos = next_state.position;
+      last_emit_time = Instant::now();
+
+      let evt = SpotifyStateEvent {
+        detected: next_state.detected,
+        playing: next_state.playing,
+        title: next_state.title.clone(),
+        artist: next_state.artist.clone(),
+        album: next_state.album.clone(),
+        position: next_state.position,
+        duration: next_state.duration,
+        cover_changed,
+        cover_data_url: if cover_changed {
+          next_state.cover_data_url.clone()
+        } else {
+          None
+        },
+      };
+      let _ = app.emit("spotify-state", &evt);
+    }
+
+    std::thread::sleep(Duration::from_millis(500));
+  }
+}
+
+#[cfg(target_os = "windows")]
+fn next_track_key_changed(current: &str, emitted: &str, detected: bool) -> bool {
+  if !detected {
+    !emitted.is_empty()
+  } else {
+    current != emitted
   }
 }
 
@@ -359,22 +440,25 @@ fn capture_loopback_session(app: &AppHandle) -> Result<(), String> {
 
     let mut ring = vec![0.0f32; FFT_SIZE];
     let mut ring_pos = 0usize;
-    let mut smoothed_freq = vec![0.0f32; 128];
+    let mut smoothed_freq = [0.0f32; 64];
+    let mut fft_buf = vec![Complex { re: 0.0f32, im: 0.0f32 }; FFT_SIZE];
+    let mut packed = [0u8; 320]; // 64 freq + 256 wave
+    let mut encoded = String::with_capacity(432);
+    let mut was_silent = false;
     let mut last_emit = Instant::now();
 
     while LOOPBACK_ACTIVE.load(Ordering::Relaxed) && !WINDOW_MINIMIZED.load(Ordering::Relaxed) {
-      let mut packet_len = capture_client.GetNextPacketSize().unwrap_or(0);
+      let mut packet_len = capture_client
+        .GetNextPacketSize()
+        .map_err(|e| e.to_string())?;
       while packet_len > 0 {
         let mut data_ptr: *mut u8 = std::ptr::null_mut();
         let mut num_frames: u32 = 0;
         let mut flags: u32 = 0;
 
-        if capture_client
+        capture_client
           .GetBuffer(&mut data_ptr, &mut num_frames, &mut flags, None, None)
-          .is_err()
-        {
-          break;
-        }
+          .map_err(|e| e.to_string())?;
 
         let silent = (flags & 0x2) != 0; // AUDCLNT_BUFFERFLAGS_SILENT
         let frames = num_frames as usize;
@@ -392,7 +476,9 @@ fn capture_loopback_session(app: &AppHandle) -> Result<(), String> {
             ring[ring_pos] = mono.clamp(-1.0, 1.0);
             ring_pos = (ring_pos + 1) % FFT_SIZE;
           }
-        } else if format_tag == WAVE_FORMAT_PCM && bits_per_sample == 16 {
+        } else if (format_tag == WAVE_FORMAT_PCM || format_tag == WAVE_FORMAT_EXTENSIBLE)
+          && bits_per_sample == 16
+        {
           let samples = std::slice::from_raw_parts(data_ptr as *const i16, frames * channels);
           for frame in samples.chunks_exact(channels) {
             let mono: f32 =
@@ -403,46 +489,55 @@ fn capture_loopback_session(app: &AppHandle) -> Result<(), String> {
         }
 
         let _ = capture_client.ReleaseBuffer(num_frames);
-        packet_len = capture_client.GetNextPacketSize().unwrap_or(0);
+        packet_len = capture_client
+          .GetNextPacketSize()
+          .map_err(|e| e.to_string())?;
       }
 
-      if last_emit.elapsed() >= Duration::from_millis(33) {
+      if last_emit.elapsed() >= Duration::from_millis(40) {
         last_emit = Instant::now();
 
-        let mut buffer: Vec<Complex<f32>> = Vec::with_capacity(FFT_SIZE);
-        let mut wave = Vec::with_capacity(256);
+        let mut max_freq = 0u8;
         for i in 0..FFT_SIZE {
           let sample = ring[(ring_pos + i) % FFT_SIZE];
           if i % 2 == 0 {
-            let w = (sample * 127.0 + 128.0).clamp(0.0, 255.0) as u8;
-            wave.push(w);
+            packed[64 + i / 2] = (sample * 127.0 + 128.0).clamp(0.0, 255.0) as u8;
           }
-          buffer.push(Complex {
+          fft_buf[i] = Complex {
             re: sample * hann[i],
             im: 0.0,
-          });
+          };
         }
 
-        fft.process(&mut buffer);
+        fft.process(&mut fft_buf);
 
-        let mut freq = Vec::with_capacity(128);
-        for i in 0..128 {
-          // Pair bins (256 usable bins -> 128 output bins)
-          let idx0 = i * 2;
-          let idx1 = idx0 + 1;
-          let mag = (buffer[idx0].norm() + buffer[idx1].norm()) * 0.5 / (FFT_SIZE as f32 * 0.25);
+        for i in 0..64 {
+          // Pair bins (first 128 usable bins -> 64 output bins used by visualizers)
+          let base = i * 2;
+          let mag = (fft_buf[base].norm() + fft_buf[base + 1].norm())
+            * 0.5
+            / (FFT_SIZE as f32 * 0.25);
           let db = 20.0 * (mag.max(1e-6)).log10();
-          // Map -70 dB .. -10 dB to 0 .. 255
           let norm = ((db + 70.0) / 60.0).clamp(0.0, 1.0);
           let target = norm * 255.0;
           smoothed_freq[i] = smoothed_freq[i] * 0.65 + target * 0.35;
-          freq.push(smoothed_freq[i].clamp(0.0, 255.0) as u8);
+          let val = smoothed_freq[i].clamp(0.0, 255.0) as u8;
+          packed[i] = val;
+          if val > max_freq {
+            max_freq = val;
+          }
         }
 
-        let _ = app.emit("audio-viz", VizPayload { freq, wave });
+        let is_silent = max_freq == 0;
+        if !(is_silent && was_silent) {
+          was_silent = is_silent;
+          encoded.clear();
+          BASE64.encode_string(&packed, &mut encoded);
+          let _ = app.emit("audio-viz", &encoded);
+        }
       }
 
-      std::thread::sleep(Duration::from_millis(8));
+      std::thread::sleep(Duration::from_millis(12));
     }
 
     let _ = audio_client.Stop();
