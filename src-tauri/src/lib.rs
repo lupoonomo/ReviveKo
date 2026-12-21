@@ -1,20 +1,5 @@
 mod spotify;
 
-#[cfg(target_os = "windows")]
-fn trim_process_working_set() {
-  unsafe extern "system" {
-    fn GetCurrentProcess() -> *mut core::ffi::c_void;
-    fn SetProcessWorkingSetSize(
-      h_process: *mut core::ffi::c_void,
-      dw_minimum_working_set_size: usize,
-      dw_maximum_working_set_size: usize,
-    ) -> i32;
-  }
-  unsafe {
-    let _ = SetProcessWorkingSetSize(GetCurrentProcess(), usize::MAX, usize::MAX);
-  }
-}
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
@@ -25,10 +10,12 @@ pub fn run() {
       spotify::set_loopback_active
     ])
     .on_window_event(|window, event| {
-      if let tauri::WindowEvent::Resized(_) = event {
-        if window.is_minimized().unwrap_or(false) {
-          trim_process_working_set();
+      match event {
+        tauri::WindowEvent::Resized(_) | tauri::WindowEvent::Focused(_) => {
+          let minimized = window.is_minimized().unwrap_or(false);
+          spotify::set_window_minimized(minimized);
         }
+        _ => {}
       }
     })
     .setup(|app| {

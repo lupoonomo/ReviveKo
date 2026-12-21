@@ -256,7 +256,7 @@
       radial-gradient(circle at 50% 50%, var(--accent) 0%, #111 22%, #334155 48%, #020617 75%, #94a3b8 100%);
     border: 1.5px solid rgba(255,255,255,0.45);
     box-shadow: 0 0 8px var(--accent-soft), inset 0 2px 4px rgba(0,0,0,0.9);
-    transition: transform 0.08s ease;
+    will-change: transform;
   }
 
   .speaker-cone.mini {
@@ -1402,7 +1402,7 @@
 
       <!-- Live Visualizer Screen Bay -->
       <div class="screen-bay" id="screenBay">
-        <canvas id="vizCanvas" width="380" height="380"></canvas>
+        <canvas id="vizCanvas" width="280" height="280"></canvas>
         <div class="screen-glass"></div>
         <div class="lcd-hud">
           <span class="lcd-badge" id="vizBadge">Alchemy</span>
@@ -1425,7 +1425,7 @@
         <circle id="ringTrack" cx="50" cy="50" r="29" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.9" />
         <circle id="ringFill" cx="50" cy="50" r="29" fill="none" stroke="var(--accent)" stroke-width="1.2"
           stroke-linecap="round" stroke-dasharray="182.2" stroke-dashoffset="182.2"
-          transform="rotate(-90 50 50)" style="filter: drop-shadow(0 0 2px var(--accent-glow));" />
+          transform="rotate(-90 50 50)" />
       </svg>
 
       <!-- Pre-rendered Y2K 3D Chassis Cutout -->
@@ -2105,6 +2105,7 @@
   let phase = 0;
   let vizRafId = null;
   let lastIdleDraw = 0;
+  let lastConeBump = 1;
   function scheduleViz() {
     if (document.hidden || vizRafId !== null) return;
     vizRafId = requestAnimationFrame(renderViz);
@@ -2112,8 +2113,11 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       if (vizRafId !== null) { cancelAnimationFrame(vizRafId); vizRafId = null; }
+      syncLoopbackState();
     } else {
       scheduleViz();
+      syncLoopbackState();
+      window.__TAURI__?.core?.invoke("get_spotify_state").catch(() => {});
     }
   });
   function renderViz(now = 0) {
@@ -2149,7 +2153,11 @@
     // Pulse the molded wing speaker cones to the bass!
     if (isPlaying) {
       const bump = 1 + bassAvg * 0.14;
-      speakerCones.forEach(c => { c.style.transform = `scale(${bump.toFixed(3)})`; });
+      if (Math.abs(bump - lastConeBump) > 0.008) {
+        lastConeBump = bump;
+        const tf = `scale(${bump.toFixed(3)})`;
+        for (let i = 0; i < speakerCones.length; i++) speakerCones[i].style.transform = tf;
+      }
     }
 
     ctx.fillStyle = mode === "Alchemy" ? "rgba(2, 6, 12, 0.22)" : "rgba(2, 6, 10, 0.42)";
@@ -2176,21 +2184,22 @@
       ctx.strokeStyle = pal.primary + "22"; ctx.lineWidth = 1;
       for (let x = 24; x < W; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
       for (let y = 24; y < H; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-      ctx.beginPath(); ctx.strokeStyle = pal.primary; ctx.lineWidth = 3.2; ctx.shadowColor = pal.primary; ctx.shadowBlur = 12;
+      ctx.beginPath();
       const slice = W / waveData.length;
       for (let i = 0; i < waveData.length; i++) {
         const y = cy + ((waveData[i] - 128) / 128) * (H * 0.34);
         i === 0 ? ctx.moveTo(0, y) : ctx.lineTo(i * slice, y);
       }
-      ctx.stroke(); ctx.shadowBlur = 0;
+      ctx.strokeStyle = pal.primary + "44"; ctx.lineWidth = 6.5; ctx.stroke();
+      ctx.strokeStyle = pal.primary; ctx.lineWidth = 2.6; ctx.stroke();
     } else if (mode === "Bars") {
       const bars = 24, gap = 3, barW = (W * 0.82) / bars - gap, startX = W * 0.09, baseY = H * 0.72, maxH = H * 0.44;
+      const bg = ctx.createLinearGradient(0, baseY, 0, baseY - maxH);
+      bg.addColorStop(0, pal.secondary); bg.addColorStop(0.55, pal.primary); bg.addColorStop(1, pal.hot);
       for (let i = 0; i < bars; i++) {
         const bh = Math.max(4, (freqData[i * 2] / 255) * maxH);
         peakCaps[i] = bh > peakCaps[i] ? bh : Math.max(4, peakCaps[i] - 2.2);
         const x = startX + i * (barW + gap);
-        const bg = ctx.createLinearGradient(0, baseY, 0, baseY - maxH);
-        bg.addColorStop(0, pal.secondary); bg.addColorStop(0.55, pal.primary); bg.addColorStop(1, pal.hot);
         ctx.fillStyle = bg; ctx.fillRect(x, baseY - bh, barW, bh);
         ctx.fillStyle = "#fff"; ctx.fillRect(x, baseY - peakCaps[i] - 4, barW, 3);
       }
@@ -2254,7 +2263,7 @@
 
   function syncLoopbackState() {
     window.__TAURI__?.core?.invoke("set_loopback_active", {
-      active: Boolean(spotifyMode && spotifyState.playing),
+      active: Boolean(!document.hidden && spotifyMode && spotifyState.playing),
     }).catch(() => {});
   }
 

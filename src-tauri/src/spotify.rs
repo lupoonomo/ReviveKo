@@ -41,8 +41,13 @@ pub struct VizPayload {
 }
 
 static LOOPBACK_ACTIVE: AtomicBool = AtomicBool::new(false);
+static WINDOW_MINIMIZED: AtomicBool = AtomicBool::new(false);
 static CURRENT_SPOTIFY_STATE: std::sync::LazyLock<Mutex<SpotifyState>> =
   std::sync::LazyLock::new(|| Mutex::new(SpotifyState::default()));
+
+pub fn set_window_minimized(minimized: bool) {
+  WINDOW_MINIMIZED.store(minimized, Ordering::Relaxed);
+}
 
 #[tauri::command]
 pub fn get_spotify_state() -> SpotifyState {
@@ -197,14 +202,26 @@ fn run_smtc_watcher(app: AppHandle) {
   let mut last_state = SpotifyState::default();
   let mut last_track_key = String::new();
   let mut cached_cover: Option<String> = None;
+  let mut cached_manager: Option<GlobalSystemMediaTransportControlsSessionManager> = None;
 
   loop {
+    if WINDOW_MINIMIZED.load(Ordering::Relaxed) {
+      std::thread::sleep(Duration::from_millis(500));
+      continue;
+    }
+
+    if cached_manager.is_none() {
+      cached_manager = GlobalSystemMediaTransportControlsSessionManager::RequestAsync()
+        .ok()
+        .and_then(|op| op.get().ok());
+    }
+
     let next_state = (|| -> Option<SpotifyState> {
-      let manager = GlobalSystemMediaTransportControlsSessionManager::RequestAsync()
-        .ok()?
-        .get()
-        .ok()?;
-      let session = find_spotify_session(&manager)?;
+      let manager = cached_manager.as_ref()?;
+      let session = match find_spotify_session(manager) {
+        Some(s) => s,
+        None => return None,
+      };
 
       let playback_info = session.GetPlaybackInfo().ok()?;
       let status = playback_info.PlaybackStatus().ok()?;
@@ -273,8 +290,8 @@ fn run_wasapi_loopback(app: AppHandle) {
   }
 
   loop {
-    if !LOOPBACK_ACTIVE.load(Ordering::Relaxed) {
-      std::thread::sleep(Duration::from_millis(120));
+    if !LOOPBACK_ACTIVE.load(Ordering::Relaxed) || WINDOW_MINIMIZED.load(Ordering::Relaxed) {
+      std::thread::sleep(Duration::from_millis(150));
       continue;
     }
 
@@ -345,7 +362,7 @@ fn capture_loopback_session(app: &AppHandle) -> Result<(), String> {
     let mut smoothed_freq = vec![0.0f32; 128];
     let mut last_emit = Instant::now();
 
-    while LOOPBACK_ACTIVE.load(Ordering::Relaxed) {
+    while LOOPBACK_ACTIVE.load(Ordering::Relaxed) && !WINDOW_MINIMIZED.load(Ordering::Relaxed) {
       let mut packet_len = capture_client.GetNextPacketSize().unwrap_or(0);
       while packet_len > 0 {
         let mut data_ptr: *mut u8 = std::ptr::null_mut();
@@ -389,7 +406,7 @@ fn capture_loopback_session(app: &AppHandle) -> Result<(), String> {
         packet_len = capture_client.GetNextPacketSize().unwrap_or(0);
       }
 
-      if last_emit.elapsed() >= Duration::from_millis(16) {
+      if last_emit.elapsed() >= Duration::from_millis(33) {
         last_emit = Instant::now();
 
         let mut buffer: Vec<Complex<f32>> = Vec::with_capacity(FFT_SIZE);
