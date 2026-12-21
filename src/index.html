@@ -72,7 +72,13 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  html, body {
+  html {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  body {
     margin: 0;
     padding: 0;
     min-height: 100vh;
@@ -306,6 +312,7 @@
     align-items: center;
     justify-content: center;
     padding: 0;
+    flex-shrink: 0;
     box-shadow: 0 1px 4px rgba(0,0,0,0.7);
   }
   .plate-close:hover {
@@ -456,6 +463,8 @@
     -webkit-appearance: none;
     appearance: none;
     flex: 1;
+    min-width: 0;
+    width: 100%;
     height: 6px;
     border-radius: 999px;
     background: var(--lcd-bg);
@@ -909,7 +918,7 @@
     display: none;
     align-items: center;
     gap: 6px;
-    width: 118px;
+    width: 126px;
     -webkit-app-region: no-drag;
   }
   .vol-pop.open { display: flex; }
@@ -1089,9 +1098,52 @@
     opacity: 1;
     transform: translateX(-50%) translateY(0);
   }
+
+  /* ================== FRAMELESS WINDOW CONTROLS ================== */
+  .win-controls {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 30;
+    display: flex;
+    gap: 6px;
+    opacity: 0.45;
+    transition: opacity 0.18s ease;
+    -webkit-app-region: no-drag;
+  }
+  .player-assembly:hover .win-controls,
+  .win-controls:focus-within {
+    opacity: 1;
+  }
+  .win-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(8,14,24,0.86) 100%);
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.3);
+    transition: all 0.14s ease;
+  }
+  .win-btn:hover {
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+  .win-btn.win-close:hover {
+    border-color: #f87171;
+    background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
+  }
 </style>
 </head>
-<body class="skin-cyber">
+<body class="skin-cyber bg-minimal">
 
   <main class="player-assembly">
 
@@ -1134,7 +1186,11 @@
     </aside>
 
     <!-- CENTER 3D SKIN MASK — ALL CONTROLS INTEGRATED ON THE BEZEL -->
-    <section class="mask-stage" id="maskDropzone" title="Drag mask to move • Drop audio files to play">
+    <section class="mask-stage" id="maskDropzone" data-tauri-drag-region title="Drag mask to move • Drop audio files to play">
+      <div class="win-controls" aria-label="Window Controls">
+        <button class="win-btn" id="winMinBtn" type="button" title="Minimize">&#8211;</button>
+        <button class="win-btn win-close" id="winCloseBtn" type="button" title="Close">&times;</button>
+      </div>
 
       <!-- Live Visualizer Screen Bay -->
       <div class="screen-bay" id="screenBay">
@@ -1279,7 +1335,7 @@
   let balance = 0;
   let isSeeking = false;
   let activePreset = "flat";
-  let minimalBg = false;
+  let minimalBg = true;
 
   const STORAGE_KEY = "maskplayer9_state_v2";
   function loadSavedState() {
@@ -1845,6 +1901,25 @@
   }
 
   /* ================== INIT & RESTORE ================== */
+  (function initTauriWindowControls() {
+    const tauriWin = window.__TAURI__?.window?.getCurrentWindow?.();
+    const minBtn = document.getElementById("winMinBtn");
+    const closeBtn = document.getElementById("winCloseBtn");
+    if (minBtn) minBtn.addEventListener("click", () => tauriWin?.minimize());
+    if (closeBtn) closeBtn.addEventListener("click", () => tauriWin?.close());
+
+    if (tauriWin) {
+      const assembly = document.querySelector(".player-assembly");
+      if (assembly) {
+        assembly.addEventListener("mousedown", (e) => {
+          if (e.button !== 0) return;
+          if (e.target.closest("button, input, select, a, label, .pl-item, .screen-bay, .vol-pop, .win-controls")) return;
+          tauriWin.startDragging().catch(() => {});
+        });
+      }
+    }
+  })();
+
   buildEQ();
   const saved = loadSavedState();
   if (saved) {
@@ -1859,7 +1934,6 @@
     else if (saved.eqPreset && EQ_PRESETS[saved.eqPreset]) applyEqPreset(saved.eqPreset);
     if (typeof saved.eqOpen === "boolean") { eqWing.classList.toggle("open", saved.eqOpen); tabEq.classList.toggle("active", saved.eqOpen); }
     if (typeof saved.plOpen === "boolean") { plWing.classList.toggle("open", saved.plOpen); tabPl.classList.toggle("active", saved.plOpen); }
-    if (typeof saved.minimalBg === "boolean") minimalBg = saved.minimalBg;
   }
   document.body.className = `skin-${currentSkin}` + (minimalBg ? " bg-minimal" : "");
   skinImage.src = SKINS[currentSkin].src;
