@@ -685,6 +685,187 @@
     transition: opacity 0.12s ease;
   }
 
+  .wing-tabs {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .wing-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(0,0,0,0.35);
+    color: rgba(203,213,225,0.72);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .wing-tab:hover {
+    color: #fff;
+    border-color: rgba(255,255,255,0.28);
+  }
+  .wing-tab.active {
+    color: var(--led);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: 0 0 8px var(--accent-soft);
+  }
+  .wing-tab.spotify-tab .sp-mini-logo {
+    width: 11px;
+    height: 11px;
+    fill: rgba(203,213,225,0.65);
+    transition: fill 0.16s ease, filter 0.16s ease;
+  }
+  .wing-tab.spotify-tab.detected .sp-mini-logo,
+  .wing-tab.spotify-tab.active .sp-mini-logo {
+    fill: #1DB954;
+    filter: drop-shadow(0 0 4px rgba(29,185,84,0.65));
+  }
+
+  .sp-view {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sp-view.open {
+    display: flex;
+  }
+  .pl-view {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pl-view.hidden {
+    display: none;
+  }
+  .sp-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 146px;
+    padding: 4px 2px;
+  }
+  .sp-art-wrap {
+    position: relative;
+    width: 84px;
+    height: 84px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.18);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.6), 0 0 10px var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sp-art-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  .sp-art-img.show {
+    display: block;
+  }
+  .sp-art-fallback {
+    width: 34px;
+    height: 34px;
+    fill: rgba(29,185,84,0.45);
+  }
+  .sp-art-badge {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.78);
+    border: 1px solid rgba(29,185,84,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sp-art-badge svg {
+    width: 11px;
+    height: 11px;
+    fill: #1DB954;
+  }
+  .sp-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: "Courier New", monospace;
+  }
+  .sp-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--led);
+    text-shadow: 0 0 8px var(--accent-glow);
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .sp-artist {
+    font-size: 10.5px;
+    color: rgba(255,255,255,0.9);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sp-album {
+    font-size: 9.5px;
+    color: rgba(148,163,184,0.85);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sp-status {
+    margin-top: 2px;
+    font-size: 9px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #1DB954;
+  }
+  .sp-status.idle {
+    color: rgba(148,163,184,0.75);
+  }
+  .sp-sync-btn {
+    width: 100%;
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(0,0,0,0.45);
+    color: rgba(226,232,240,0.85);
+    font-family: "Courier New", monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .sp-sync-btn:hover {
+    border-color: rgba(29,185,84,0.65);
+    color: #fff;
+  }
+  .sp-sync-btn.active {
+    border-color: #1DB954;
+    background: rgba(29,185,84,0.16);
+    color: #1DB954;
+    box-shadow: 0 0 10px rgba(29,185,84,0.25);
+  }
+
   .lcd-bottom {
     display: flex;
     flex-direction: column;
@@ -719,10 +900,34 @@
     font-weight: 700;
     color: rgba(255,255,255,0.92);
     text-shadow: 0 0 6px var(--accent-glow);
+    width: 100%;
     max-width: 100%;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+  }
+  .lcd-track-inner {
+    display: inline-flex;
+    align-items: center;
+  }
+  .lcd-track-copy,
+  .lcd-track-dup {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .lcd-track-dup {
+    display: none;
+  }
+  .lcd-track.scrolling .lcd-track-copy,
+  .lcd-track.scrolling .lcd-track-dup {
+    display: inline-block;
+    padding-right: 28px;
+  }
+  .lcd-track.scrolling .lcd-track-inner {
+    animation: lcdMarquee var(--marquee-dur, 10s) linear infinite;
+  }
+  @keyframes lcdMarquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(var(--marquee-dist, -50%)); }
   }
 
   /* ================== INTEGRATED RING SCRUBBER (SVG) ================== */
@@ -1198,7 +1403,7 @@
           <span class="lcd-badge" id="vizBadge">Alchemy</span>
           <div class="lcd-bottom">
             <div class="lcd-time" id="lcdTime">00:00</div>
-            <div class="lcd-track" id="lcdTrack">Cyber Pulse 2003</div>
+            <div class="lcd-track" id="lcdTrack"><span class="lcd-track-inner"><span class="lcd-track-copy">Cyber Pulse 2003</span><span class="lcd-track-dup" aria-hidden="true"></span></span></div>
           </div>
         </div>
       </div>
@@ -1278,16 +1483,44 @@
         <span class="bolt tr"></span><span class="bolt br"></span>
         <div class="wing-inner">
           <div class="wing-bar">
-            <span class="wing-plate-label"><span class="led-pip"></span>Playlist</span>
-            <button class="plate-close" id="plCloseBtn" type="button" title="Close Playlist">&times;</button>
+            <div class="wing-tabs">
+              <button class="wing-tab active" id="rightTabPlaylist" type="button"><span class="led-pip"></span>Playlist</button>
+              <button class="wing-tab spotify-tab" id="rightTabSpotify" type="button" title="Spotify Now Playing">
+                <svg class="sp-mini-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.58 14.42a.62.62 0 0 1-.86.21c-2.35-1.44-5.31-1.76-8.79-.97a.62.62 0 1 1-.28-1.21c3.8-.87 7.07-.5 9.72 1.12.29.18.39.56.21.85zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.17a.78.78 0 1 1-.45-1.49c3.63-1.1 8.15-.57 11.23 1.33.37.23.48.71.26 1.07zm.11-2.83c-3.23-1.92-8.56-2.1-11.65-1.16a.94.94 0 1 1-.54-1.8c3.55-1.08 9.43-.87 13.15 1.34a.94.94 0 0 1-.96 1.62z"/></svg>
+                <span>Spotify</span>
+              </button>
+            </div>
+            <button class="plate-close" id="plCloseBtn" type="button" title="Close Wing">&times;</button>
           </div>
-          <div class="lcd-well">
-            <div class="pl-list" id="plList"></div>
+          <div class="pl-view" id="plView">
+            <div class="lcd-well">
+              <div class="pl-list" id="plList"></div>
+            </div>
+            <label class="pl-dropzone" id="plDropLabel">
+              + Open / Drop Audio
+              <input type="file" id="fileInput" accept="audio/*" multiple hidden />
+            </label>
           </div>
-          <label class="pl-dropzone" id="plDropLabel">
-            + Open / Drop Audio
-            <input type="file" id="fileInput" accept="audio/*" multiple hidden />
-          </label>
+          <div class="sp-view" id="spView">
+            <div class="lcd-well">
+              <div class="sp-card">
+                <div class="sp-art-wrap">
+                  <img class="sp-art-img" id="spArtImg" alt="Album Art" />
+                  <svg class="sp-art-fallback" id="spArtFallback" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.58 14.42a.62.62 0 0 1-.86.21c-2.35-1.44-5.31-1.76-8.79-.97a.62.62 0 1 1-.28-1.21c3.8-.87 7.07-.5 9.72 1.12.29.18.39.56.21.85zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.17a.78.78 0 1 1-.45-1.49c3.63-1.1 8.15-.57 11.23 1.33.37.23.48.71.26 1.07zm.11-2.83c-3.23-1.92-8.56-2.1-11.65-1.16a.94.94 0 1 1-.54-1.8c3.55-1.08 9.43-.87 13.15 1.34a.94.94 0 0 1-.96 1.62z"/></svg>
+                  <span class="sp-art-badge" title="Spotify">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.58 14.42a.62.62 0 0 1-.86.21c-2.35-1.44-5.31-1.76-8.79-.97a.62.62 0 1 1-.28-1.21c3.8-.87 7.07-.5 9.72 1.12.29.18.39.56.21.85zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.17a.78.78 0 1 1-.45-1.49c3.63-1.1 8.15-.57 11.23 1.33.37.23.48.71.26 1.07zm.11-2.83c-3.23-1.92-8.56-2.1-11.65-1.16a.94.94 0 1 1-.54-1.8c3.55-1.08 9.43-.87 13.15 1.34a.94.94 0 0 1-.96 1.62z"/></svg>
+                  </span>
+                </div>
+                <div class="sp-meta">
+                  <div class="sp-title" id="spTitle">Not Playing</div>
+                  <div class="sp-artist" id="spArtist">Open Spotify to detect</div>
+                  <div class="sp-album" id="spAlbum"></div>
+                  <div class="sp-status idle" id="spStatus">Waiting for Spotify</div>
+                </div>
+              </div>
+            </div>
+            <button class="sp-sync-btn" id="spSyncBtn" type="button">Sync Visualizer to Spotify</button>
+          </div>
         </div>
         <div class="speaker-pod" aria-hidden="true">
           <div class="speaker-cone mini"></div>
@@ -1573,13 +1806,37 @@
       ? '<rect x="6" y="4" width="4.2" height="16" rx="1"/><rect x="13.8" y="4" width="4.2" height="16" rx="1"/>'
       : '<polygon points="7 4 20 12 7 20 7 4"/>';
   }
+  let lastLcdText = "";
+  function setLcdTrackText(text) {
+    const val = text || "ReviveKo";
+    if (val === lastLcdText) return;
+    lastLcdText = val;
+    const copy = lcdTrack.querySelector(".lcd-track-copy");
+    const dup = lcdTrack.querySelector(".lcd-track-dup");
+    if (!copy || !dup) { lcdTrack.textContent = val; return; }
+    lcdTrack.classList.remove("scrolling");
+    copy.textContent = val;
+    dup.textContent = "";
+    requestAnimationFrame(() => {
+      const avail = lcdTrack.clientWidth;
+      if (avail > 0 && copy.scrollWidth > avail + 2) {
+        dup.textContent = val;
+        lcdTrack.classList.add("scrolling");
+        const dist = copy.offsetWidth;
+        lcdTrack.style.setProperty("--marquee-dist", `-${dist}px`);
+        lcdTrack.style.setProperty("--marquee-dur", `${Math.max(5.5, dist / 26).toFixed(2)}s`);
+      }
+    });
+  }
+
   function loadTrack(idx, auto = false) {
     if (!playlist.length) return;
+    if (spotifyMode) exitSpotifyMode(false);
     currentIndex = (idx + playlist.length) % playlist.length;
     const track = playlist[currentIndex];
     stopSynthLoop(); audioEl.pause(); audioEl.currentTime = 0;
     synthElapsed = 0; synthStep = 0;
-    lcdTrack.textContent = track.title;
+    setLcdTrackText(track.title);
     updateTimeUI(0, track.duration || 0);
     if (track.type === "file") { audioEl.src = track.url; audioEl.load(); }
     else { audioEl.removeAttribute("src"); }
@@ -1611,18 +1868,37 @@
     speakerCones.forEach(c => { c.style.transform = "scale(1)"; });
     renderPlaylist();
   }
-  function togglePlay() { isPlaying ? pauseCurrent() : playCurrent(); }
+  function togglePlay() {
+    if (spotifyMode) {
+      window.__TAURI__?.core?.invoke("spotify_control", { action: "play_pause" }).catch(() => {});
+      return;
+    }
+    isPlaying ? pauseCurrent() : playCurrent();
+  }
   function stopCurrent() {
+    if (spotifyMode) {
+      window.__TAURI__?.core?.invoke("spotify_control", { action: "pause" }).catch(() => {});
+      exitSpotifyMode(true);
+      return;
+    }
     pauseCurrent(); synthElapsed = 0; synthStep = 0; audioEl.currentTime = 0;
     updateTimeUI(0, playlist[currentIndex]?.duration || 0);
   }
   function nextTrack(auto = false) {
+    if (spotifyMode && !auto) {
+      window.__TAURI__?.core?.invoke("spotify_control", { action: "next" }).catch(() => {});
+      return;
+    }
     if (shuffle && playlist.length > 1) {
       let n = currentIndex; while (n === currentIndex) n = Math.floor(Math.random() * playlist.length);
       loadTrack(n, isPlaying || auto);
     } else loadTrack(currentIndex + 1, isPlaying || auto);
   }
   function prevTrack() {
+    if (spotifyMode) {
+      window.__TAURI__?.core?.invoke("spotify_control", { action: "prev" }).catch(() => {});
+      return;
+    }
     if (audioEl.currentTime > 3 || synthElapsed > 3) {
       synthElapsed = 0; audioEl.currentTime = 0; updateTimeUI(0, playlist[currentIndex]?.duration || 0); return;
     }
@@ -1845,7 +2121,10 @@
     const pal = SKINS[currentSkin];
     const mode = VIZ_MODES[vizIndex];
 
-    if (analyser && isPlaying) {
+    if (spotifyMode && spotifyState.playing) {
+      freqData.set(extFreqData);
+      waveData.set(extWaveData);
+    } else if (analyser && isPlaying) {
       analyser.getByteFrequencyData(freqData);
       analyser.getByteTimeDomainData(waveData);
     } else {
@@ -1927,6 +2206,192 @@
       ctx.restore();
     }
   }
+
+  /* ================== SPOTIFY SMTC + LOOPBACK VISUALIZER ================== */
+  const rightTabPlaylist = document.getElementById("rightTabPlaylist");
+  const rightTabSpotify = document.getElementById("rightTabSpotify");
+  const plView = document.getElementById("plView");
+  const spView = document.getElementById("spView");
+  const spArtImg = document.getElementById("spArtImg");
+  const spArtFallback = document.getElementById("spArtFallback");
+  const spTitle = document.getElementById("spTitle");
+  const spArtist = document.getElementById("spArtist");
+  const spAlbum = document.getElementById("spAlbum");
+  const spStatus = document.getElementById("spStatus");
+  const spSyncBtn = document.getElementById("spSyncBtn");
+
+  let spotifyMode = false;
+  let spotifyState = {
+    detected: false,
+    playing: false,
+    title: "",
+    artist: "",
+    album: "",
+    position: 0,
+    duration: 0,
+    coverDataUrl: null,
+    receivedAt: 0,
+  };
+  const extFreqData = new Uint8Array(128);
+  const extWaveData = new Uint8Array(256).fill(128);
+
+  function setRightTab(tab) {
+    const isSp = tab === "spotify";
+    rightTabPlaylist.classList.toggle("active", !isSp);
+    rightTabSpotify.classList.toggle("active", isSp);
+    plView.classList.toggle("hidden", isSp);
+    spView.classList.toggle("open", isSp);
+  }
+  rightTabPlaylist.addEventListener("click", () => setRightTab("playlist"));
+  rightTabSpotify.addEventListener("click", () => setRightTab("spotify"));
+
+  function syncLoopbackState() {
+    window.__TAURI__?.core?.invoke("set_loopback_active", {
+      active: Boolean(spotifyMode && spotifyState.playing),
+    }).catch(() => {});
+  }
+
+  function updateSpotifyUI() {
+    rightTabSpotify.classList.toggle("detected", spotifyState.detected);
+
+    if (spotifyState.detected) {
+      spTitle.textContent = spotifyState.title || "Unknown Track";
+      spArtist.textContent = spotifyState.artist || "Spotify";
+      spAlbum.textContent = spotifyState.album || "";
+      spStatus.textContent = spotifyState.playing ? "Playing on Spotify" : "Paused on Spotify";
+      spStatus.classList.toggle("idle", !spotifyState.playing);
+      if (spotifyState.coverDataUrl) {
+        spArtImg.src = spotifyState.coverDataUrl;
+        spArtImg.classList.add("show");
+        spArtFallback.style.display = "none";
+      } else {
+        spArtImg.removeAttribute("src");
+        spArtImg.classList.remove("show");
+        spArtFallback.style.display = "";
+      }
+    } else {
+      spTitle.textContent = "Not Playing";
+      spArtist.textContent = "Open Spotify to detect";
+      spAlbum.textContent = "";
+      spStatus.textContent = "Waiting for Spotify";
+      spStatus.classList.add("idle");
+      spArtImg.removeAttribute("src");
+      spArtImg.classList.remove("show");
+      spArtFallback.style.display = "";
+    }
+
+    spSyncBtn.classList.toggle("active", spotifyMode);
+    spSyncBtn.textContent = spotifyMode ? "Synced to Spotify ●" : "Sync Visualizer to Spotify";
+
+    if (!spotifyMode) return;
+
+    const label = spotifyState.artist
+      ? `${spotifyState.artist} — ${spotifyState.title}`
+      : (spotifyState.title || "Spotify");
+    setLcdTrackText(label);
+    isPlaying = spotifyState.playing;
+    syncPlayIcon();
+    if (!isPlaying) {
+      speakerCones.forEach(c => { c.style.transform = "scale(1)"; });
+    }
+    const elapsed = spotifyState.playing
+      ? Math.min(spotifyState.duration || Infinity, spotifyState.position + (performance.now() - spotifyState.receivedAt) / 1000)
+      : spotifyState.position;
+    updateTimeUI(elapsed, spotifyState.duration || 0);
+  }
+
+  function enterSpotifyMode() {
+    if (!spotifyState.detected) return;
+    if (!spotifyMode && isPlaying) {
+      stopSynthLoop();
+      audioEl.pause();
+      if (audioCtx && audioCtx.state === "running") audioCtx.suspend().catch(() => {});
+    }
+    spotifyMode = true;
+    updateSpotifyUI();
+    syncLoopbackState();
+    scheduleViz();
+  }
+
+  function exitSpotifyMode(restoreLocalUI = true) {
+    spotifyMode = false;
+    isPlaying = false;
+    syncPlayIcon();
+    syncLoopbackState();
+    speakerCones.forEach(c => { c.style.transform = "scale(1)"; });
+    updateSpotifyUI();
+    if (restoreLocalUI) {
+      const t = playlist[currentIndex];
+      setLcdTrackText(t ? t.title : "ReviveKo");
+      const curPos = t && t.type === "file" ? audioEl.currentTime : synthElapsed;
+      updateTimeUI(curPos, t?.duration || 0);
+    }
+  }
+
+  spSyncBtn.addEventListener("click", () => {
+    if (spotifyMode) {
+      exitSpotifyMode(true);
+      showToast("Switched to Local Player");
+    } else if (spotifyState.detected) {
+      enterSpotifyMode();
+      showToast("Synced to Spotify");
+    } else {
+      showToast("Open Spotify first");
+    }
+  });
+
+  setInterval(() => {
+    if (!spotifyMode || !spotifyState.playing) return;
+    const elapsed = Math.min(
+      spotifyState.duration || Infinity,
+      spotifyState.position + (performance.now() - spotifyState.receivedAt) / 1000
+    );
+    updateTimeUI(elapsed, spotifyState.duration || 0);
+  }, 500);
+
+  (function initSpotifyListeners() {
+    const listen = window.__TAURI__?.event?.listen;
+    if (!listen) return;
+
+    listen("spotify-state", (event) => {
+      const next = event.payload || {};
+      const wasPlaying = spotifyState.playing;
+      spotifyState = {
+        ...spotifyState,
+        ...next,
+        receivedAt: performance.now(),
+      };
+
+      if (!spotifyState.detected) {
+        if (spotifyMode) exitSpotifyMode(true);
+        else updateSpotifyUI();
+        return;
+      }
+
+      const localBusy = !spotifyMode && isPlaying;
+      if (!localBusy && (spotifyState.playing || spotifyMode || (!wasPlaying && spotifyState.detected && audioEl.paused && !synthTimer))) {
+        if (!spotifyMode && spotifyState.playing) {
+          enterSpotifyMode();
+          return;
+        }
+      }
+      updateSpotifyUI();
+      syncLoopbackState();
+    }).catch(() => {});
+
+    listen("audio-viz", (event) => {
+      const p = event.payload;
+      if (!p) return;
+      if (Array.isArray(p.freq)) {
+        const len = Math.min(extFreqData.length, p.freq.length);
+        for (let i = 0; i < len; i++) extFreqData[i] = p.freq[i];
+      }
+      if (Array.isArray(p.wave)) {
+        const len = Math.min(extWaveData.length, p.wave.length);
+        for (let i = 0; i < len; i++) extWaveData[i] = p.wave[i];
+      }
+    }).catch(() => {});
+  })();
 
   /* ================== INIT & RESTORE ================== */
   (function initTauriWindowControls() {

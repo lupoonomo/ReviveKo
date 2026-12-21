@@ -1,3 +1,5 @@
+mod spotify;
+
 #[cfg(target_os = "windows")]
 fn trim_process_working_set() {
   unsafe extern "system" {
@@ -17,8 +19,11 @@ fn trim_process_working_set() {
 pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_process::init())
+    .invoke_handler(tauri::generate_handler![
+      spotify::spotify_control,
+      spotify::set_loopback_active
+    ])
     .on_window_event(|window, event| {
-      #[cfg(target_os = "windows")]
       if let tauri::WindowEvent::Resized(_) = event {
         if window.is_minimized().unwrap_or(false) {
           trim_process_working_set();
@@ -28,6 +33,8 @@ pub fn run() {
     .setup(|app| {
       #[cfg(desktop)]
       app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
+
+      spotify::start_spotify_services(app.handle().clone());
 
       if cfg!(debug_assertions) {
         app.handle().plugin(
