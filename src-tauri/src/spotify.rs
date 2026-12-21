@@ -2,6 +2,7 @@ use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use rustfft::{num_complex::Complex, FftPlanner};
 use serde::Serialize;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter};
 
@@ -40,6 +41,16 @@ pub struct VizPayload {
 }
 
 static LOOPBACK_ACTIVE: AtomicBool = AtomicBool::new(false);
+static CURRENT_SPOTIFY_STATE: std::sync::LazyLock<Mutex<SpotifyState>> =
+  std::sync::LazyLock::new(|| Mutex::new(SpotifyState::default()));
+
+#[tauri::command]
+pub fn get_spotify_state() -> SpotifyState {
+  CURRENT_SPOTIFY_STATE
+    .lock()
+    .map(|g| g.clone())
+    .unwrap_or_default()
+}
 
 #[tauri::command]
 pub fn set_loopback_active(active: bool) {
@@ -243,6 +254,9 @@ fn run_smtc_watcher(app: AppHandle) {
 
     if next_state != last_state {
       last_state = next_state.clone();
+      if let Ok(mut guard) = CURRENT_SPOTIFY_STATE.lock() {
+        *guard = next_state.clone();
+      }
       let _ = app.emit("spotify-state", &next_state);
     }
 

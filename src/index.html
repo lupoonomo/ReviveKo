@@ -659,10 +659,7 @@
   }
 
   body.skin-lime .lcd-hud {
-    padding: 7% 10% 10%;
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: space-between;
+    padding: 7% 14% 8%;
   }
 
   .lcd-badge {
@@ -875,9 +872,8 @@
   }
 
   body.skin-lime .lcd-bottom {
-    align-items: flex-end;
-    width: auto;
-    max-width: 65%;
+    align-items: center;
+    width: 100%;
   }
 
   .lcd-time {
@@ -1807,9 +1803,9 @@
       : '<polygon points="7 4 20 12 7 20 7 4"/>';
   }
   let lastLcdText = "";
-  function setLcdTrackText(text) {
+  function setLcdTrackText(text, force = false) {
     const val = text || "ReviveKo";
-    if (val === lastLcdText) return;
+    if (!force && val === lastLcdText) return;
     lastLcdText = val;
     const copy = lcdTrack.querySelector(".lcd-track-copy");
     const dup = lcdTrack.querySelector(".lcd-track-dup");
@@ -1978,6 +1974,7 @@
     const cur = playlist[currentIndex];
     const pct = cur && cur.duration ? ((cur.type === "file" ? audioEl.currentTime : synthElapsed) / cur.duration) * 100 : 0;
     updateRing(pct);
+    setLcdTrackText(lastLcdText, true);
     flashBadge(SKINS[key].name);
     saveState();
     showToast(`Theme: ${SKINS[key].name}`);
@@ -2351,10 +2348,11 @@
 
   (function initSpotifyListeners() {
     const listen = window.__TAURI__?.event?.listen;
+    const invoke = window.__TAURI__?.core?.invoke;
     if (!listen) return;
 
-    listen("spotify-state", (event) => {
-      const next = event.payload || {};
+    function handleSpotifyState(next) {
+      if (!next) return;
       const wasPlaying = spotifyState.playing;
       spotifyState = {
         ...spotifyState,
@@ -2377,7 +2375,15 @@
       }
       updateSpotifyUI();
       syncLoopbackState();
+    }
+
+    listen("spotify-state", (event) => {
+      handleSpotifyState(event.payload);
     }).catch(() => {});
+
+    if (invoke) {
+      invoke("get_spotify_state").then(handleSpotifyState).catch(() => {});
+    }
 
     listen("audio-viz", (event) => {
       const p = event.payload;

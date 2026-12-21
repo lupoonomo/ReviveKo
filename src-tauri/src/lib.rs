@@ -20,6 +20,7 @@ pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_process::init())
     .invoke_handler(tauri::generate_handler![
+      spotify::get_spotify_state,
       spotify::spotify_control,
       spotify::set_loopback_active
     ])
