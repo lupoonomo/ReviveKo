@@ -1,7 +1,30 @@
+#[cfg(target_os = "windows")]
+fn trim_process_working_set() {
+  unsafe extern "system" {
+    fn GetCurrentProcess() -> *mut core::ffi::c_void;
+    fn SetProcessWorkingSetSize(
+      h_process: *mut core::ffi::c_void,
+      dw_minimum_working_set_size: usize,
+      dw_maximum_working_set_size: usize,
+    ) -> i32;
+  }
+  unsafe {
+    let _ = SetProcessWorkingSetSize(GetCurrentProcess(), usize::MAX, usize::MAX);
+  }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_process::init())
+    .on_window_event(|window, event| {
+      #[cfg(target_os = "windows")]
+      if let tauri::WindowEvent::Resized(_) = event {
+        if window.is_minimized().unwrap_or(false) {
+          trim_process_working_set();
+        }
+      }
+    })
     .setup(|app| {
       #[cfg(desktop)]
       app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
