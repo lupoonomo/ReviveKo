@@ -47,3 +47,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on reporting bugs and subm
 ## License
 
 Licensed under the [MIT License](LICENSE).
+
+## Disclaimer
+
+ReviveKo is an independent, non-commercial project and is not affiliated with, endorsed by, or sponsored by Microsoft (Xbox) or Spotify. All trademarks belong to their respective owners.
