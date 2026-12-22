@@ -35,17 +35,17 @@ impl HitRegion {
     if self.extra_rects.iter().any(|r| r.contains(x, y)) {
       return true;
     }
-    if let Some(ref r) = self.mask_rect {
-      if r.contains(x, y) {
-        let w = r.right - r.left;
-        let h = r.bottom - r.top;
-        if w > 0.0 && h > 0.0 && self.mask_w > 0 && self.mask_h > 0 && self.mask_bits.len() == self.mask_w * self.mask_h {
-          let col = (((x - r.left) / w) * self.mask_w as f64).floor().clamp(0.0, (self.mask_w - 1) as f64) as usize;
-          let row = (((y - r.top) / h) * self.mask_h as f64).floor().clamp(0.0, (self.mask_h - 1) as f64) as usize;
-          return self.mask_bits[row * self.mask_w + col] != 0;
-        }
-        return true;
+    if let Some(ref r) = self.mask_rect
+      && r.contains(x, y)
+    {
+      let w = r.right - r.left;
+      let h = r.bottom - r.top;
+      if w > 0.0 && h > 0.0 && self.mask_w > 0 && self.mask_h > 0 && self.mask_bits.len() == self.mask_w * self.mask_h {
+        let col = (((x - r.left) / w) * self.mask_w as f64).floor().clamp(0.0, (self.mask_w - 1) as f64) as usize;
+        let row = (((y - r.top) / h) * self.mask_h as f64).floor().clamp(0.0, (self.mask_h - 1) as f64) as usize;
+        return self.mask_bits[row * self.mask_w + col] != 0;
       }
+      return true;
     }
     false
   }
@@ -87,12 +87,14 @@ async fn pick_audio_files() -> Vec<String> {
         .encode_utf16()
         .collect();
 
-      let mut ofn = OPENFILENAMEW::default();
-      ofn.lStructSize = std::mem::size_of::<OPENFILENAMEW>() as u32;
-      ofn.lpstrFilter = PCWSTR(filter.as_ptr());
-      ofn.lpstrFile = windows::core::PWSTR(buf.as_mut_ptr());
-      ofn.nMaxFile = buf.len() as u32;
-      ofn.Flags = OFN_ALLOWMULTISELECT | OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR;
+      let mut ofn = OPENFILENAMEW {
+        lStructSize: std::mem::size_of::<OPENFILENAMEW>() as u32,
+        lpstrFilter: PCWSTR(filter.as_ptr()),
+        lpstrFile: windows::core::PWSTR(buf.as_mut_ptr()),
+        nMaxFile: buf.len() as u32,
+        Flags: OFN_ALLOWMULTISELECT | OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR,
+        ..Default::default()
+      };
 
       let ok = unsafe { GetOpenFileNameW(&mut ofn).as_bool() };
       if !ok {
@@ -201,10 +203,10 @@ pub fn run() {
               false
             };
 
-            if should_ignore != ignoring {
-              if main_win.set_ignore_cursor_events(should_ignore).is_ok() {
-                ignoring = should_ignore;
-              }
+            if should_ignore != ignoring
+              && main_win.set_ignore_cursor_events(should_ignore).is_ok()
+            {
+              ignoring = should_ignore;
             }
           }
         });

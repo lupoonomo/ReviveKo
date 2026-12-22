@@ -112,12 +112,12 @@ fn find_spotify_session(
   let sessions = manager.GetSessions().map_err(|_| ())?;
   let count = sessions.Size().map_err(|_| ())?;
   for i in 0..count {
-    if let Ok(session) = sessions.GetAt(i) {
-      if let Ok(app_id) = session.SourceAppUserModelId() {
-        let id_lower = app_id.to_string().to_lowercase();
-        if id_lower.contains("spotify") {
-          return Ok(Some(session));
-        }
+    if let Ok(session) = sessions.GetAt(i)
+      && let Ok(app_id) = session.SourceAppUserModelId()
+    {
+      let id_lower = app_id.to_string().to_lowercase();
+      if id_lower.contains("spotify") {
+        return Ok(Some(session));
       }
     }
   }
@@ -542,7 +542,7 @@ fn capture_loopback_session(app: &AppHandle) -> Result<(), String> {
         if !(is_silent && was_silent) {
           was_silent = is_silent;
           encoded.clear();
-          BASE64.encode_string(&packed, &mut encoded);
+          BASE64.encode_string(packed, &mut encoded);
           let _ = app.emit("audio-viz", &encoded);
         }
       }
