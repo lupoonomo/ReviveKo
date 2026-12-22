@@ -218,6 +218,7 @@ fn run_smtc_watcher(app: AppHandle) {
   let mut last_emitted_track_key = String::new();
   let mut last_emit_time = Instant::now();
   let mut last_emitted_pos = 0.0f64;
+  let mut last_raw_pos = 0.0f64;
   let mut cached_cover: Option<String> = None;
   let mut cached_manager: Option<GlobalSystemMediaTransportControlsSessionManager> = None;
 
@@ -306,11 +307,13 @@ fn run_smtc_watcher(app: AppHandle) {
       || next_state.cover_data_url != last_state.cover_data_url;
 
     let expected_pos = if next_state.playing && last_state.playing {
-      last_emitted_pos + last_emit_time.elapsed().as_secs_f64()
+      (last_emitted_pos + last_emit_time.elapsed().as_secs_f64())
+        .min(if next_state.duration > 0.0 { next_state.duration } else { f64::INFINITY })
     } else {
       last_emitted_pos
     };
-    let pos_jumped = (next_state.position - expected_pos).abs() > 1.5;
+    let raw_pos_changed = (next_state.position - last_raw_pos).abs() > 0.15;
+    let pos_jumped = raw_pos_changed && (next_state.position - expected_pos).abs() > 1.5;
     let periodic_sync = next_state.detected
       && next_state.playing
       && last_emit_time.elapsed() >= Duration::from_secs(5);
@@ -323,12 +326,19 @@ fn run_smtc_watcher(app: AppHandle) {
     }
 
     if meta_changed || cover_changed || pos_jumped || periodic_sync {
+      let track_changed = last_track_key != last_emitted_track_key;
+      let emit_pos = if track_changed || pos_jumped || !next_state.playing || raw_pos_changed {
+        next_state.position
+      } else {
+        expected_pos
+      };
       last_emitted_track_key = if next_state.detected {
         last_track_key.clone()
       } else {
         String::new()
       };
-      last_emitted_pos = next_state.position;
+      last_emitted_pos = emit_pos;
+      last_raw_pos = next_state.position;
       last_emit_time = Instant::now();
 
       let evt = SpotifyStateEvent {
@@ -337,7 +347,7 @@ fn run_smtc_watcher(app: AppHandle) {
         title: next_state.title.clone(),
         artist: next_state.artist.clone(),
         album: next_state.album.clone(),
-        position: next_state.position,
+        position: emit_pos,
         duration: next_state.duration,
         cover_changed,
         cover_data_url: if cover_changed {
