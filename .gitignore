@@ -1,2 +1,7 @@
 node_modules/
 src-tauri/target/
+.env
+*.key
+*.pem
+.DS_Store
+Thumbs.db

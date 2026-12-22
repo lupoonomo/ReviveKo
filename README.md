@@ -2,10 +2,9 @@
 
 A lightweight, skinned desktop media player built with **Tauri v2** (low RAM usage, native Windows WebView2, and update-ready).
 
-## One-Tap Download
+## Download
 
-- **[Download ReviveKo Installer (Windows x64 — Recommended)](https://github.com/lupoonomo/ReviveKo/releases/latest/download/ReviveKo_0.2.0_x64-setup.exe)**
-- **[Download Portable ReviveKo.exe (No install required)](https://github.com/lupoonomo/ReviveKo/releases/latest/download/ReviveKo.exe)**
+- **[Latest Release (Installer & Portable .exe)](https://github.com/lupoonomo/ReviveKo/releases/latest)**
 
 > **Note:** On Windows, you may see a SmartScreen prompt ("Windows protected your PC") for unsigned executables. Click **More info** -> **Run anyway** to launch.
 
@@ -40,3 +39,11 @@ npx tauri build --no-bundle
 # Build Windows installer (requires NSIS at %LOCALAPPDATA%\tauri\NSIS\makensis.exe)
 "$env:LOCALAPPDATA\tauri\NSIS\makensis.exe" installer.nsi
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on reporting bugs and submitting pull requests.
+
+## License
+
+Licensed under the [MIT License](LICENSE).
