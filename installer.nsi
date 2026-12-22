@@ -1,7 +1,7 @@
 !include "MUI2.nsh"
 
 Name "ReviveKo"
-OutFile "src-tauri\target\release\bundle\nsis\ReviveKo_0.1.0_x64-setup.exe"
+OutFile "src-tauri\target\release\bundle\nsis\ReviveKo_0.2.0_x64-setup.exe"
 Unicode True
 InstallDir "$LOCALAPPDATA\Programs\ReviveKo"
 InstallDirRegKey HKCU "Software\ReviveKo" "InstallDir"
@@ -32,7 +32,7 @@ Section "ReviveKo" SecMain
 
   ; Add/Remove Programs entry
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ReviveKo" "DisplayName" "ReviveKo"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ReviveKo" "DisplayVersion" "0.1.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ReviveKo" "DisplayVersion" "0.2.0"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ReviveKo" "Publisher" "ReviveKo"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ReviveKo" "DisplayIcon" "$INSTDIR\icon.ico"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ReviveKo" "UninstallString" '"$INSTDIR\Uninstall.exe"'

@@ -669,30 +669,98 @@
     background: radial-gradient(circle at 50% 48%, #091d05 0%, #020801 78%, #000 100%);
   }
 
-  body.skin-xbox #vizCanvas {
-    mix-blend-mode: screen;
-  }
-
-  #vizCanvas {
+  /* =========================================================
+     XBOX / ACID HEAD VISOR OPTICS — RECESSED GLASS & SUBTLE CRT SCANLINES
+     ========================================================= */
+  .mp9-visor-stage {
+    position: relative;
     width: 100%;
     height: 100%;
-    display: block;
+    border-radius: inherit;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 52%, #071904 0%, #020802 72%, #000000 100%);
+    isolation: isolate;
   }
 
-  .screen-glass {
+  .mp9-visor-canvas,
+  #vizCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: contrast(1.06) saturate(1.25) brightness(0.88);
+  }
+
+  /* Layered Curved Glass + Deep Bezel Cavity Shadow */
+  .mp9-visor-glass {
     position: absolute;
     inset: 0;
+    border-radius: inherit;
     pointer-events: none;
+    z-index: 2;
+
+    /* 1. Ultra-fine CRT scanlines (subtle, won't blow out the core)
+       2. Soft radial edge vignette melting into the metallic bezel */
     background:
-      linear-gradient(155deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.04) 26%, transparent 44%),
-      repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px);
-    box-shadow: inset 0 0 22px rgba(0,0,0,0.8);
+      repeating-linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.22) 0px,
+        rgba(0, 0, 0, 0.22) 1px,
+        transparent 1px,
+        transparent 3px
+      ),
+      radial-gradient(
+        ellipse 76% 72% at 50% 50%,
+        rgba(0, 0, 0, 0) 48%,
+        rgba(2, 10, 2, 0.52) 78%,
+        rgba(0, 0, 0, 0.92) 100%
+      );
+
+    /* Deep recessed shadow so the visor sits BEHIND the chassis */
+    box-shadow:
+      inset 0 14px 26px rgba(0, 0, 0, 0.92),
+      inset 0 -10px 18px rgba(0, 0, 0, 0.85),
+      inset 0 0 16px rgba(110, 255, 20, 0.14);
+  }
+
+  /* Curved Upper Lens Specular Reflection */
+  .mp9-visor-glass::before {
+    content: "";
+    position: absolute;
+    top: 4%;
+    left: 14%;
+    right: 14%;
+    height: 32%;
+    border-radius: 50% 50% 45% 45% / 70% 70% 30% 30%;
+    background: linear-gradient(
+      180deg,
+      rgba(210, 255, 195, 0.11) 0%,
+      rgba(170, 245, 140, 0.03) 55%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    filter: blur(1px);
+  }
+
+  /* Subtle Lower Rim Bounce Light */
+  .mp9-visor-glass::after {
+    content: "";
+    position: absolute;
+    bottom: 3%;
+    left: 22%;
+    right: 22%;
+    height: 12%;
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse at 50% 100%,
+      rgba(140, 255, 40, 0.22) 0%,
+      rgba(140, 255, 40, 0) 75%
+    );
   }
 
   /* On-screen LCD HUD inside cavity */
   .lcd-hud {
     position: absolute;
     inset: 0;
+    z-index: 3;
     pointer-events: none;
     display: flex;
     flex-direction: column;
@@ -1258,8 +1326,8 @@
   }
   body.skin-xbox .win-btn:active {
     border-color: transparent;
-    background: radial-gradient(circle, rgba(140, 230, 25, 0.42) 0%, rgba(140, 230, 25, 0.12) 55%, transparent 76%);
-    box-shadow: 0 0 14px rgba(140, 230, 25, 0.75);
+    background: radial-gradient(circle at center, rgba(140, 230, 25, 0.38) 0%, rgba(140, 230, 25, 0.14) 48%, transparent 68%);
+    box-shadow: none;
   }
   body.skin-xbox .win-btn.win-close:hover {
     border-color: transparent;
@@ -1268,8 +1336,8 @@
   }
   body.skin-xbox .win-btn.win-close:active {
     border-color: transparent;
-    background: radial-gradient(circle, rgba(239, 68, 68, 0.45) 0%, rgba(239, 68, 68, 0.14) 55%, transparent 76%);
-    box-shadow: 0 0 14px rgba(239, 68, 68, 0.75);
+    background: radial-gradient(circle at center, rgba(239, 68, 68, 0.42) 0%, rgba(239, 68, 68, 0.14) 48%, transparent 68%);
+    box-shadow: none;
   }
   body.skin-xbox #winMinBtn   { left: 52.2%; top: 10.3%; }
   body.skin-xbox #winCloseBtn { left: 65.6%; top: 10.3%; }
@@ -1293,14 +1361,14 @@
     transform: translate(-50%, -50%);
   }
   body.skin-xbox .hw-btn:active {
-    background: radial-gradient(circle, rgba(140, 230, 25, 0.42) 0%, rgba(140, 230, 25, 0.14) 55%, transparent 76%);
-    box-shadow: 0 0 18px rgba(140, 230, 25, 0.75);
+    background: radial-gradient(circle at center, rgba(140, 230, 25, 0.38) 0%, rgba(140, 230, 25, 0.14) 48%, transparent 68%);
+    box-shadow: none;
     transform: translate(-50%, -50%) scale(0.96);
   }
   body.skin-xbox .hw-btn.active {
     border-color: transparent;
-    background: radial-gradient(circle, rgba(140, 230, 25, 0.34) 0%, rgba(140, 230, 25, 0.10) 56%, transparent 78%);
-    box-shadow: 0 0 16px rgba(140, 230, 25, 0.7);
+    background: radial-gradient(circle at center, rgba(140, 230, 25, 0.28) 0%, rgba(140, 230, 25, 0.10) 48%, transparent 68%);
+    box-shadow: none;
     color: transparent;
   }
 
@@ -1338,17 +1406,362 @@
     left: 77%;
     top: 63%;
     transform: translate(-50%, -100%);
-    padding: 6px 10px;
-    border-radius: 999px;
-    background: linear-gradient(180deg, var(--plate-top), var(--plate-bot));
-    border: 1.5px solid var(--plate-rim);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.85), 0 0 14px var(--accent-soft);
     display: none;
     align-items: center;
-    gap: 6px;
-    width: 126px;
   }
   .vol-pop.open { display: flex; }
+
+  /* =========================================================
+     MASKPLAYER 9 — STYLIZED HARDWARE VOLUME SLIDER
+     ========================================================= */
+  :root,
+  body.skin-cyber {
+    --mp9-accent: #00e5ff;
+    --mp9-accent-bright: #a6f7ff;
+    --mp9-accent-dark: #005b73;
+    --mp9-accent-glow: rgba(0, 229, 255, 0.65);
+    --mp9-lcd-bg: rgba(5, 18, 24, 0.92);
+  }
+
+  body.skin-lime {
+    --mp9-accent: #8cff00;
+    --mp9-accent-bright: #d9ff8c;
+    --mp9-accent-dark: #2f6e00;
+    --mp9-accent-glow: rgba(140, 255, 0, 0.65);
+    --mp9-lcd-bg: rgba(10, 20, 6, 0.92);
+  }
+
+  body.skin-orange {
+    --mp9-accent: #ff9d00;
+    --mp9-accent-bright: #ffe08a;
+    --mp9-accent-dark: #7a3c00;
+    --mp9-accent-glow: rgba(255, 157, 0, 0.65);
+    --mp9-lcd-bg: rgba(24, 14, 4, 0.92);
+  }
+
+  body.skin-xbox {
+    --mp9-accent: #8ce619;
+    --mp9-accent-bright: #c0ff3b;
+    --mp9-accent-dark: #2c5e08;
+    --mp9-accent-glow: rgba(140, 230, 25, 0.65);
+    --mp9-lcd-bg: rgba(4, 11, 3, 0.92);
+  }
+
+  /* Outer Machined Pill Housing */
+  .mp9-vol-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: 214px;
+    height: 38px;
+    padding: 0 14px 0 6px;
+    border-radius: 999px;
+    box-sizing: border-box;
+    user-select: none;
+    background:
+      linear-gradient(
+        180deg,
+        #595f5b 0%,
+        #343936 18%,
+        #1c1f1d 52%,
+        #111312 82%,
+        #1f2321 100%
+      );
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+      0 6px 14px rgba(0, 0, 0, 0.72),
+      0 1px 2px rgba(0, 0, 0, 0.9),
+      inset 0 1px 1px rgba(255, 255, 255, 0.35),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.85);
+  }
+
+  /* Subtle Y2K Top Glass Specular Rim */
+  .mp9-vol-pill::before {
+    content: "";
+    position: absolute;
+    inset: 1px 8px auto 8px;
+    height: 44%;
+    border-radius: 999px 999px 40% 40%;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0.04) 100%
+    );
+    pointer-events: none;
+  }
+
+  /* Tactile Dome Mute Button */
+  .mp9-mute-btn {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    background: radial-gradient(
+      circle at 35% 28%,
+      #5f6562 0%,
+      #242826 42%,
+      #0c0e0d 78%,
+      #252927 100%
+    );
+    box-shadow:
+      0 0 0 2px #090b0a,
+      0 2px 4px rgba(0, 0, 0, 0.85),
+      inset 0 1px 2px rgba(255, 255, 255, 0.45),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.9);
+    transition: transform 90ms ease, box-shadow 140ms ease, border-color 140ms ease;
+  }
+
+  .mp9-mute-btn::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    width: 16px;
+    height: 9px;
+    border-radius: 50%;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.62) 0%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    pointer-events: none;
+  }
+
+  .mp9-mute-btn:hover {
+    border-color: rgba(255, 255, 255, 0.65);
+    box-shadow:
+      0 0 0 2px #090b0a,
+      0 0 8px var(--mp9-accent-glow),
+      inset 0 1px 2px rgba(255, 255, 255, 0.55);
+  }
+
+  .mp9-mute-btn:active {
+    transform: translateY(0.5px) scale(0.94);
+    box-shadow:
+      0 0 0 2px #090b0a,
+      inset 0 2px 4px rgba(0, 0, 0, 0.95);
+  }
+
+  .mp9-mute-glyph {
+    font-family: "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    color: #f3f7f4;
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.9), 0 0 6px rgba(255, 255, 255, 0.35);
+    transform: translateY(-1.5px);
+  }
+
+  .mp9-mute-led {
+    position: absolute;
+    bottom: 2.5px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--mp9-accent);
+    box-shadow: 0 0 5px var(--mp9-accent), 0 0 2px #ffffff;
+    transition: background 140ms ease, box-shadow 140ms ease;
+  }
+
+  /* Recessed Groove, Micro Ticks & Plasma Fill */
+  .mp9-track-shell {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    height: 24px;
+    display: flex;
+    align-items: center;
+  }
+
+  .mp9-track-groove {
+    position: relative;
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #020302 0%, #0b0e0c 70%, #141916 100%);
+    box-shadow:
+      inset 0 2px 4px rgba(0, 0, 0, 0.98),
+      inset 0 0 1px rgba(0, 0, 0, 0.95),
+      0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+
+  .mp9-track-ticks {
+    position: absolute;
+    inset: 1px 4px;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.14) 0px,
+      rgba(255, 255, 255, 0.14) 1px,
+      transparent 1px,
+      transparent 12px
+    );
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  .mp9-track-fill {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    left: 1px;
+    width: calc(var(--vol-pct, 72) * 1% - 2px);
+    min-width: 0;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      var(--mp9-accent-dark) 0%,
+      var(--mp9-accent) 68%,
+      var(--mp9-accent-bright) 100%
+    );
+    box-shadow:
+      0 0 8px var(--mp9-accent-glow),
+      inset 0 1px 1px rgba(255, 255, 255, 0.65);
+    transition: filter 140ms ease, opacity 140ms ease;
+  }
+
+  /* Chrome-Collared Gel Orb Thumb */
+  .mp9-thumb {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--vol-pct, 72) * 1%);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(
+      145deg,
+      #ffffff 0%,
+      #cfd6d2 32%,
+      #6c7470 68%,
+      #e2e8e5 100%
+    );
+    box-shadow:
+      0 2px 5px rgba(0, 0, 0, 0.85),
+      0 0 10px var(--mp9-accent-glow);
+    transition: transform 110ms ease, box-shadow 140ms ease, filter 140ms ease;
+  }
+
+  .mp9-thumb-core {
+    position: relative;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 34% 30%,
+      #ffffff 0%,
+      var(--mp9-accent-bright) 24%,
+      var(--mp9-accent) 56%,
+      var(--mp9-accent-dark) 100%
+    );
+    box-shadow:
+      inset 0 1px 2px rgba(255, 255, 255, 0.85),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.55);
+  }
+
+  .mp9-thumb-core::after {
+    content: "";
+    position: absolute;
+    top: 1.5px;
+    left: 2.5px;
+    width: 6px;
+    height: 3.5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.88);
+    transform: rotate(-22deg);
+  }
+
+  .mp9-track-shell:hover .mp9-thumb,
+  .mp9-vol-pill.is-dragging .mp9-thumb {
+    transform: translate(-50%, -50%) scale(1.12);
+    box-shadow:
+      0 3px 7px rgba(0, 0, 0, 0.9),
+      0 0 14px var(--mp9-accent-glow),
+      0 0 4px var(--mp9-accent-bright);
+  }
+
+  .mp9-vol-pill.is-dragging .mp9-thumb {
+    transform: translate(-50%, -50%) scale(1.18);
+  }
+
+  /* Floating 2-Second Auto-Fading LCD Readout */
+  .mp9-readout {
+    position: absolute;
+    bottom: calc(100% + 9px);
+    left: calc(var(--vol-pct, 72) * 1%);
+    transform: translateX(-50%) translateY(4px);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--mp9-accent-bright);
+    background: var(--mp9-lcd-bg);
+    border: 1px solid var(--mp9-accent);
+    box-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.75),
+      0 0 8px var(--mp9-accent-glow),
+      inset 0 0 4px rgba(255, 255, 255, 0.12);
+    text-shadow: 0 0 5px var(--mp9-accent-glow);
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+
+  .mp9-vol-pill.show-readout .mp9-readout {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Invisible Accessible Native Range Overlay */
+  .mp9-range-input {
+    position: absolute;
+    inset: -4px -8px;
+    width: calc(100% + 16px);
+    height: calc(100% + 8px);
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 3;
+  }
+
+  .mp9-range-input:focus-visible ~ .mp9-thumb {
+    outline: 2px solid var(--mp9-accent-bright);
+    outline-offset: 2px;
+  }
+
+  /* Muted State */
+  .mp9-vol-pill[data-muted="true"] .mp9-mute-led {
+    background: #ff3b30;
+    box-shadow: 0 0 6px rgba(255, 59, 48, 0.9);
+  }
+
+  .mp9-vol-pill[data-muted="true"] .mp9-mute-glyph {
+    color: #ff8a80;
+  }
+
+  .mp9-vol-pill[data-muted="true"] .mp9-track-fill {
+    opacity: 0.25;
+    filter: grayscale(0.85);
+  }
+
+  .mp9-vol-pill[data-muted="true"] .mp9-thumb {
+    filter: saturate(0.2) brightness(0.75);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+  }
 
   /* ================== SETTINGS POPOVER (ANCHORED TO TOP CROWN) ================== */
   .settings-popover {
@@ -1574,6 +1987,374 @@
     background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
     box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
   }
+
+  /* =========================================================
+     MASKPLAYER 9 — 10-BAND MACHINED HARDWARE EQ DECK
+     Reuses --mp9-accent, --mp9-accent-bright, --mp9-accent-dark,
+     --mp9-accent-glow, and --mp9-lcd-bg from the volume module
+     ========================================================= */
+  .mp9-eq-deck {
+    position: relative;
+    width: 100%;
+    max-width: 284px;
+    min-width: 0;
+    padding: 8px 7px 7px;
+    border-radius: 12px;
+    box-sizing: border-box;
+    user-select: none;
+
+    background: linear-gradient(
+      180deg,
+      #4c524e 0%,
+      #2a2e2c 14%,
+      #181b19 52%,
+      #101211 88%,
+      #1c201e 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow:
+      0 8px 18px rgba(0, 0, 0, 0.78),
+      inset 0 1px 1px rgba(255, 255, 255, 0.32),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.85);
+  }
+
+  /* Subtle Top Glass Sheen */
+  .mp9-eq-deck::before {
+    content: "";
+    position: absolute;
+    inset: 1px 10px auto 10px;
+    height: 22px;
+    border-radius: 12px 12px 50% 50%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+    pointer-events: none;
+  }
+
+  /* HEADER: POWER LED, PRESET, LCD & FLAT RESET */
+  .mp9-eq-header {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-bottom: 7px;
+    min-width: 0;
+  }
+
+  .mp9-eq-controls-left {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .mp9-eq-power-btn,
+  .mp9-eq-flat-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 21px;
+    padding: 0 5px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-family: "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #edf2ee;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: linear-gradient(180deg, #4b514e 0%, #202422 50%, #111312 100%);
+    box-shadow:
+      0 0 0 1.5px #090b0a,
+      0 2px 3px rgba(0, 0, 0, 0.75),
+      inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    transition: transform 90ms ease, box-shadow 140ms ease, border-color 140ms ease;
+  }
+
+  .mp9-eq-power-btn:hover,
+  .mp9-eq-flat-btn:hover {
+    border-color: rgba(255, 255, 255, 0.55);
+    box-shadow:
+      0 0 0 1.5px #090b0a,
+      0 0 7px var(--mp9-accent-glow),
+      inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  }
+
+  .mp9-eq-power-btn:active,
+  .mp9-eq-flat-btn:active {
+    transform: translateY(0.5px) scale(0.95);
+  }
+
+  .mp9-eq-led {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--mp9-accent);
+    box-shadow: 0 0 6px var(--mp9-accent), 0 0 2px #ffffff;
+    transition: background 140ms ease, box-shadow 140ms ease;
+  }
+
+  .mp9-eq-preset {
+    height: 21px;
+    padding: 0 2px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #d7e0da;
+    background: #0b0e0c;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9);
+    outline: none;
+  }
+
+  .mp9-eq-preset:focus-visible {
+    border-color: var(--mp9-accent);
+  }
+
+  .mp9-eq-lcd {
+    flex: 1;
+    min-width: 0;
+    height: 21px;
+    padding: 0 4px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--mp9-accent-bright);
+    background: var(--mp9-lcd-bg);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, 0.92),
+      0 1px 0 rgba(255, 255, 255, 0.12);
+    text-shadow: 0 0 6px var(--mp9-accent-glow);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* RECESSED FADER BANK & dB SCALE */
+  .mp9-eq-bank {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: stretch;
+    gap: 3px;
+    padding: 7px 4px 5px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #0b0d0c 0%, #141816 55%, #0c0f0d 100%);
+    border: 1px solid rgba(0, 0, 0, 0.9);
+    box-shadow:
+      inset 0 3px 8px rgba(0, 0, 0, 0.92),
+      0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  .mp9-eq-scale {
+    width: 17px;
+    flex-shrink: 0;
+    padding: 2px 0 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 8px;
+    font-weight: 700;
+    color: rgba(210, 224, 216, 0.45);
+  }
+
+  .mp9-eq-bands {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 1px;
+  }
+
+  /* Subtle 0 dB Calibration Line behind all 10 tracks */
+  .mp9-eq-zero-line {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 56px; /* Half of 112px track height */
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.22) 10%,
+      rgba(255, 255, 255, 0.22) 90%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
+  /* INDIVIDUAL VERTICAL FADER CHANNEL */
+  .mp9-eq-band {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mp9-eq-track-shell {
+    position: relative;
+    width: 100%;
+    max-width: 20px;
+    height: 112px;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Carved Vertical Channel */
+  .mp9-eq-groove {
+    position: relative;
+    width: 6px;
+    height: 100%;
+    border-radius: 999px;
+    overflow: hidden;
+    background: linear-gradient(90deg, #020302 0%, #0b0e0c 70%, #161b18 100%);
+    box-shadow:
+      inset 1px 0 3px rgba(0, 0, 0, 0.98),
+      1px 0 0 rgba(255, 255, 255, 0.14);
+  }
+
+  /* Center-Origin Bi-Directional Glowing Plasma Fill */
+  .mp9-eq-fill {
+    position: absolute;
+    left: 1px;
+    right: 1px;
+    bottom: calc(var(--fill-bottom, 50) * 1%);
+    height: calc(var(--fill-height, 0) * 1%);
+    border-radius: 999px;
+    background: linear-gradient(
+      180deg,
+      var(--mp9-accent-bright) 0%,
+      var(--mp9-accent) 55%,
+      var(--mp9-accent-dark) 100%
+    );
+    box-shadow: 0 0 7px var(--mp9-accent-glow);
+    transition: opacity 140ms ease, filter 140ms ease;
+  }
+
+  /* Inner Rail keeps the 11px tall cap from clipping at +12 / -12 dB */
+  .mp9-eq-cap-rail {
+    position: absolute;
+    inset: 6px 0;
+    pointer-events: none;
+  }
+
+  /* Machined Chrome-and-Gel Console Fader Cap */
+  .mp9-eq-cap {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--band-pct, 50) * 1%);
+    width: min(16px, 100%);
+    height: 11px;
+    border-radius: 3px;
+    transform: translate(-50%, 50%);
+    display: grid;
+    place-items: center;
+
+    background: linear-gradient(
+      180deg,
+      #f5f8f6 0%,
+      #b7c0bc 26%,
+      #4c5450 52%,
+      #7f8884 78%,
+      #dce2df 100%
+    );
+    border: 1px solid rgba(0, 0, 0, 0.85);
+    box-shadow:
+      0 2px 4px rgba(0, 0, 0, 0.88),
+      0 0 8px var(--mp9-accent-glow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    transition: transform 100ms ease, box-shadow 140ms ease, filter 140ms ease;
+  }
+
+  /* Glowing Gel Center Slit */
+  .mp9-eq-cap::after {
+    content: "";
+    width: 10px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      var(--mp9-accent-dark) 0%,
+      var(--mp9-accent-bright) 50%,
+      var(--mp9-accent-dark) 100%
+    );
+    box-shadow: 0 0 5px var(--mp9-accent-glow);
+  }
+
+  /* Hover / Drag States */
+  .mp9-eq-band:hover .mp9-eq-cap,
+  .mp9-eq-band.is-dragging .mp9-eq-cap {
+    transform: translate(-50%, 50%) scale(1.1);
+    box-shadow:
+      0 3px 6px rgba(0, 0, 0, 0.92),
+      0 0 12px var(--mp9-accent-glow),
+      inset 0 1px 0 #ffffff;
+  }
+
+  .mp9-eq-band.is-dragging .mp9-eq-freq,
+  .mp9-eq-band:hover .mp9-eq-freq {
+    color: var(--mp9-accent-bright);
+    text-shadow: 0 0 6px var(--mp9-accent-glow);
+  }
+
+  /* Accessible Invisible Vertical Range Overlay */
+  .mp9-eq-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ns-resize;
+    writing-mode: vertical-lr;
+    direction: rtl;
+    z-index: 3;
+  }
+
+  .mp9-eq-input:focus-visible ~ .mp9-eq-cap-rail .mp9-eq-cap {
+    outline: 1.5px solid var(--mp9-accent-bright);
+    outline-offset: 2px;
+  }
+
+  /* Band Frequency Label */
+  .mp9-eq-freq {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: rgba(215, 226, 220, 0.62);
+    transition: color 120ms ease, text-shadow 120ms ease;
+    white-space: nowrap;
+  }
+
+  /* BYPASS STATE */
+  .mp9-eq-deck[data-bypass="true"] .mp9-eq-led {
+    background: #4e5552;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9);
+  }
+
+  .mp9-eq-deck[data-bypass="true"] .mp9-eq-fill {
+    opacity: 0.22;
+    filter: grayscale(0.9);
+  }
+
+  .mp9-eq-deck[data-bypass="true"] .mp9-eq-cap {
+    filter: saturate(0.15) brightness(0.76);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.88);
+  }
 </style>
 </head>
 <body class="skin-cyber bg-minimal">
@@ -1594,21 +2375,54 @@
             <span class="wing-plate-label"><span class="led-pip"></span>EQ</span>
             <button class="plate-close" id="eqCloseBtn" type="button" title="Close EQ">&times;</button>
           </div>
-          <div class="eq-preset-row">
-            <select class="lcd-select" id="eqPreset" aria-label="EQ Preset">
-              <option value="flat">Flat</option>
-              <option value="bass">Bass Boost</option>
-              <option value="rock">Rock</option>
-              <option value="techno">Techno</option>
-              <option value="vocal">Vocal</option>
-              <option value="club">Club</option>
-              <option value="custom">Custom</option>
-            </select>
-            <button class="bezel-chip" id="eqResetBtn" type="button">Reset</button>
-          </div>
-          <div class="lcd-well">
-            <div class="eq-bands" id="eqBands"></div>
-          </div>
+          <section class="mp9-eq-deck" id="mp9EqDeck" data-bypass="false" aria-label="10-Band Graphic Equalizer">
+            <!-- Top Control Bar -->
+            <header class="mp9-eq-header">
+              <div class="mp9-eq-controls-left">
+                <button
+                  type="button"
+                  class="mp9-eq-power-btn"
+                  id="mp9EqPowerBtn"
+                  aria-pressed="true"
+                  title="Toggle EQ On / Bypass"
+                >
+                  <span class="mp9-eq-led" aria-hidden="true"></span>
+                  <span>EQ</span>
+                </button>
+
+                <select class="mp9-eq-preset" id="mp9EqPreset" aria-label="EQ Preset">
+                  <option value="flat">FLAT</option>
+                  <option value="rock">ROCK</option>
+                  <option value="bass">BASS+</option>
+                  <option value="club">CLUB</option>
+                  <option value="vocal">VOCAL</option>
+                  <option value="electronic">ELECTRO</option>
+                  <option value="custom">CUSTOM</option>
+                </select>
+              </div>
+
+              <div class="mp9-eq-lcd" id="mp9EqLcd" aria-live="polite">PRE -2.8 dB</div>
+
+              <button type="button" class="mp9-eq-flat-btn" id="mp9EqFlatBtn" title="Reset all bands to 0 dB">
+                0dB
+              </button>
+            </header>
+
+            <!-- Recessed Fader Bank -->
+            <div class="mp9-eq-bank">
+              <!-- Left dB Scale -->
+              <div class="mp9-eq-scale" aria-hidden="true">
+                <span>+12</span>
+                <span>0</span>
+                <span>-12</span>
+              </div>
+
+              <!-- 10 Vertical Fader Channels (populated by JS) -->
+              <div class="mp9-eq-bands" id="mp9EqBands">
+                <div class="mp9-eq-zero-line" aria-hidden="true"></div>
+              </div>
+            </div>
+          </section>
           <div class="eq-bal-row">
             <span>L</span>
             <input class="mini-rail" id="balSlider" type="range" min="-1" max="1" step="0.05" value="0" aria-label="Balance" />
@@ -1627,8 +2441,11 @@
 
       <!-- Live Visualizer Screen Bay -->
       <div class="screen-bay" id="screenBay">
-        <canvas id="vizCanvas" width="280" height="280"></canvas>
-        <div class="screen-glass"></div>
+        <div class="mp9-visor-stage" id="mp9VisorStage">
+          <canvas id="vizCanvas" class="mp9-visor-canvas" width="280" height="280"></canvas>
+          <!-- Recessed glass optics: bezel depth, fine CRT scanlines, top lens glare -->
+          <div class="mp9-visor-glass" aria-hidden="true"></div>
+        </div>
         <div class="lcd-hud">
           <span class="lcd-badge" id="vizBadge">NCS Orb</span>
           <div class="lcd-bottom">
@@ -1699,8 +2516,43 @@
 
       <!-- Pop-out Volume Slider Pill -->
       <div class="vol-pop" id="volPop">
-        <button class="plate-close" id="volMuteToggle" type="button" title="Mute (M)" style="font-size:9px">M</button>
-        <input class="mini-rail" id="volSlider" type="range" min="0" max="1" step="0.01" value="0.78" aria-label="Volume" />
+        <div class="mp9-vol-pill" id="mp9VolModule" data-muted="false" style="--vol-pct: 78;">
+          <button
+            type="button"
+            class="mp9-mute-btn"
+            id="mp9MuteBtn"
+            aria-label="Toggle Mute"
+            aria-pressed="false"
+            title="Mute / Unmute (M)"
+          >
+            <span class="mp9-mute-glyph">M</span>
+            <span class="mp9-mute-led" aria-hidden="true"></span>
+          </button>
+
+          <div class="mp9-track-shell">
+            <div class="mp9-track-groove" aria-hidden="true">
+              <div class="mp9-track-ticks"></div>
+              <div class="mp9-track-fill"></div>
+            </div>
+
+            <div class="mp9-thumb" id="mp9Thumb" aria-hidden="true">
+              <span class="mp9-thumb-core"></span>
+            </div>
+
+            <div class="mp9-readout" id="mp9Readout" aria-live="polite">78%</div>
+
+            <input
+              type="range"
+              id="mp9VolInput"
+              class="mp9-range-input"
+              min="0"
+              max="100"
+              step="1"
+              value="78"
+              aria-label="Master Volume"
+            />
+          </div>
+        </div>
       </div>
 
 
@@ -1809,27 +2661,42 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         skin: currentSkin, vizIndex, volume, isMuted, shuffle, repeat,
-        eqPreset: activePreset, eqGains, balance,
+        eqPreset: activePreset, eqGains, eqBypassed, balance,
         eqOpen: eqWing.classList.contains("open"),
         plOpen: plWing.classList.contains("open"),
         rightTab: spView.classList.contains("open") ? "spotify" : "playlist",
-        minimalBg
+        minimalBg,
+        savedTracks: playlist
+          .filter(t => t.type === "file" && t.path)
+          .map(({ id, title, path, duration }) => ({ id, title, path, duration: duration || 0 }))
       }));
     } catch (_) {}
   }
 
   /* ================== EQ CONFIG ================== */
-  const EQ_FREQS = [60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000];
-  const EQ_LABELS = ["60", "170", "310", "600", "1K", "3K", "6K", "12K", "14K", "16K"];
-  const EQ_PRESETS = {
-    flat:   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    bass:   [8, 7, 5, 2, 0, 0, 1, 2, 2, 2],
-    rock:   [5, 4, 2, -1, -2, 1, 4, 6, 6, 5],
-    techno: [7, 6, 2, -2, -1, 1, 4, 6, 7, 6],
-    vocal:  [-3, -2, 0, 3, 6, 6, 4, 1, 0, -2],
-    club:   [5, 4, 3, 1, 2, 4, 5, 4, 2, 1]
+  const MP9_EQ_BANDS = [
+    { freq: 31, label: "31" },
+    { freq: 62, label: "62" },
+    { freq: 125, label: "125" },
+    { freq: 250, label: "250" },
+    { freq: 500, label: "500" },
+    { freq: 1000, label: "1K" },
+    { freq: 2000, label: "2K" },
+    { freq: 4000, label: "4K" },
+    { freq: 8000, label: "8K" },
+    { freq: 16000, label: "16K" },
+  ];
+
+  const MP9_EQ_PRESETS = {
+    flat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    rock: [4.5, 3, 1.5, -1, -2, 0.5, 2.5, 4, 4.5, 4],
+    bass: [7, 5.5, 4, 2, 0, -0.5, 0, 1, 1.5, 2],
+    club: [0, 0, 2.5, 3.5, 3.5, 3.5, 2, 0, 0, 0],
+    vocal: [-2, -1.5, -0.5, 1.5, 3.5, 4, 3, 1.5, 0, -1],
+    electronic: [5, 4, 1.5, 0, -1.5, 1.5, 1, 2.5, 4.5, 5],
   };
-  let eqGains = [...EQ_PRESETS.flat];
+  let eqGains = [...MP9_EQ_PRESETS.flat];
+  let eqBypassed = false;
 
   /* ================== DOM REFS ================== */
   const skinImage = document.getElementById("skinImage");
@@ -1854,8 +2721,6 @@
   const btnViz = document.getElementById("btnViz");
   const btnMute = document.getElementById("btnMute");
   const volPop = document.getElementById("volPop");
-  const volMuteToggle = document.getElementById("volMuteToggle");
-  const volSlider = document.getElementById("volSlider");
   const volIcon = document.getElementById("volIcon");
   const btnTheme = document.getElementById("btnTheme");
   const SKIN_ORDER = ["cyber", "lime", "orange", "xbox"];
@@ -1865,9 +2730,6 @@
   const tabPl = document.getElementById("tabPl");
   const eqCloseBtn = document.getElementById("eqCloseBtn");
   const plCloseBtn = document.getElementById("plCloseBtn");
-  const eqBandsEl = document.getElementById("eqBands");
-  const eqPreset = document.getElementById("eqPreset");
-  const eqResetBtn = document.getElementById("eqResetBtn");
   const balSlider = document.getElementById("balSlider");
   const balReadout = document.getElementById("balReadout");
   const plList = document.getElementById("plList");
@@ -1875,11 +2737,12 @@
   const fileInput = document.getElementById("fileInput");
   const audioEl = document.getElementById("audioEl");
   const toastEl = document.getElementById("toast");
+  let toastTimer = null;
   function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1600);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
   }
 
   /* ================== WEB AUDIO ENGINE (with Limiter) ================== */
@@ -1891,16 +2754,35 @@
   let peakCaps = new Float32Array(32);
 
   function ensureAudio() {
+    if (audioCtx) { if (audioCtx.state === "suspended") audioCtx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+
+    preampGain = audioCtx.createGain();
+    preampGain.gain.value = 0.72; // -2.8 dB preamp
+
+    eqNodes = MP9_EQ_BANDS.map((band, idx) => {
+      const f = audioCtx.createBiquadFilter();
+      f.type = "peaking";
+      f.frequency.value = band.freq;
+      f.Q.value = 1.4;
+      f.gain.value = eqBypassed ? 0 : eqGains[idx];
+      return f;
+    });
+
+    limiterNode = audioCtx.createDynamicsCompressor();
+    limiterNode.threshold.value = -2.0;
+    limiterNode.knee.value = 6.0;
     limiterNode.ratio.value = 12.0;
     limiterNode.attack.value = 0.003;
     limiterNode.release.value = 0.14;
 
     pannerNode = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
     masterGain = audioCtx.createGain();
-    masterGain.gain.value = isMuted ? 0 : volume;
+    masterGain.gain.value = (isMuted || volume === 0) ? 0 : Math.pow(volume, 1.6);
     analyser = audioCtx.createAnalyser();
-    analyser.fftSize = 256;
-    analyser.smoothingTimeConstant = 0.78;
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = 0.65;
     freqData = new Uint8Array(analyser.frequencyBinCount);
     waveData = new Uint8Array(analyser.fftSize);
 
@@ -2157,32 +3039,160 @@
   });
 
   /* ================== UI BUILDERS ================== */
-  function buildEQ() {
-    eqBandsEl.innerHTML = "";
-    EQ_FREQS.forEach((f, i) => {
-      const col = document.createElement("div");
-      col.className = "eq-col";
-      col.innerHTML = `<div class="eq-slider-wrap"><input class="eq-slider" type="range" min="-12" max="12" step="0.5" value="${eqGains[i]}" data-band="${i}" aria-label="${EQ_LABELS[i]} Hz" /></div><span class="eq-freq">${EQ_LABELS[i]}</span>`;
-      eqBandsEl.appendChild(col);
+  function initMp9EqDeck({
+    initialGains = Array(10).fill(0),
+    initialBypass = false,
+    initialPreset = "flat",
+    preampLabel = "PRE -2.8 dB",
+    onEqChange,
+  } = {}) {
+    const deck = document.getElementById("mp9EqDeck");
+    const bandsEl = document.getElementById("mp9EqBands");
+    const lcd = document.getElementById("mp9EqLcd");
+    const powerBtn = document.getElementById("mp9EqPowerBtn");
+    const flatBtn = document.getElementById("mp9EqFlatBtn");
+    const presetSelect = document.getElementById("mp9EqPreset");
+
+    const gains = MP9_EQ_BANDS.map((_, i) => {
+      const val = Number(initialGains[i] ?? 0);
+      return Math.max(-12, Math.min(12, Math.round(val * 2) / 2));
     });
-    eqBandsEl.querySelectorAll(".eq-slider").forEach(sl => {
-      sl.addEventListener("input", (e) => {
-        const idx = Number(e.target.dataset.band), val = Number(e.target.value);
-        eqGains[idx] = val; activePreset = "custom"; eqPreset.value = "custom";
-        if (eqNodes[idx] && audioCtx) eqNodes[idx].gain.setTargetAtTime(val, audioCtx.currentTime, 0.015);
-        saveState();
+    let isBypassed = Boolean(initialBypass);
+    let lcdTimer = null;
+
+    function showLcd(text) {
+      lcd.textContent = text;
+      clearTimeout(lcdTimer);
+      lcdTimer = setTimeout(() => {
+        lcd.textContent = isBypassed ? "EQ BYPASS" : preampLabel;
+      }, 2000);
+    }
+
+    function emitChange() {
+      if (typeof onEqChange === "function") {
+        onEqChange({
+          gains: [...gains],
+          bypassed: isBypassed,
+          effectiveGains: isBypassed ? Array(10).fill(0) : [...gains],
+        });
+      }
+    }
+
+    function updateBandVisual(bandEl, db) {
+      const pct = ((db + 12) / 24) * 100;
+      const fillBottom = Math.min(50, pct);
+      const fillHeight = Math.abs(pct - 50);
+      bandEl.style.setProperty("--band-pct", pct.toFixed(2));
+      bandEl.style.setProperty("--fill-bottom", fillBottom.toFixed(2));
+      bandEl.style.setProperty("--fill-height", fillHeight.toFixed(2));
+    }
+
+    // Build 10 fader channels
+    const bandNodes = MP9_EQ_BANDS.map((band, index) => {
+      const wrap = document.createElement("div");
+      wrap.className = "mp9-eq-band";
+      wrap.innerHTML = `
+        <div class="mp9-eq-track-shell">
+          <div class="mp9-eq-groove" aria-hidden="true">
+            <div class="mp9-eq-fill"></div>
+          </div>
+          <input
+            type="range"
+            class="mp9-eq-input"
+            min="-12"
+            max="12"
+            step="0.5"
+            value="${gains[index]}"
+            aria-label="${band.freq} Hz gain"
+          />
+          <div class="mp9-eq-cap-rail" aria-hidden="true">
+            <div class="mp9-eq-cap"></div>
+          </div>
+        </div>
+        <span class="mp9-eq-freq">${band.label}</span>
+      `;
+
+      const input = wrap.querySelector(".mp9-eq-input");
+      updateBandVisual(wrap, gains[index]);
+
+      function setBand(val, markCustom = true) {
+        // Gentle magnetic snap within ±0.4 dB of 0 dB
+        const snapped = Math.abs(val) < 0.4 ? 0 : Math.max(-12, Math.min(12, Math.round(val * 2) / 2));
+        gains[index] = snapped;
+        input.value = String(snapped);
+        updateBandVisual(wrap, snapped);
+        if (markCustom) presetSelect.value = "custom";
+        const sign = snapped > 0 ? "+" : "";
+        showLcd(`${band.label}Hz ${sign}${snapped.toFixed(1)}dB`);
+        emitChange();
+      }
+
+      input.addEventListener("input", () => setBand(Number(input.value), true));
+      input.addEventListener("pointerdown", () => wrap.classList.add("is-dragging"));
+      window.addEventListener("pointerup", () => wrap.classList.remove("is-dragging"));
+
+      // Double-click snaps band to 0 dB
+      input.addEventListener("dblclick", () => setBand(0, true));
+
+      // Mouse-wheel fine control (Shift = 0.5 dB, default = 1 dB)
+      wrap.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          const step = e.shiftKey ? 0.5 : 1;
+          const delta = e.deltaY < 0 ? step : -step;
+          setBand(gains[index] + delta, true);
+        },
+        { passive: false }
+      );
+
+      bandsEl.appendChild(wrap);
+      return { wrap, input };
+    });
+
+    function applyGainsArray(arr, presetName = "custom") {
+      arr.forEach((db, i) => {
+        gains[i] = Math.max(-12, Math.min(12, Number(db) || 0));
+        bandNodes[i].input.value = String(gains[i]);
+        updateBandVisual(bandNodes[i].wrap, gains[i]);
       });
+      presetSelect.value = presetName;
+      showLcd(presetName === "flat" ? "EQ FLAT (0 dB)" : `PRESET: ${presetName.toUpperCase()}`);
+      emitChange();
+    }
+
+    powerBtn.addEventListener("click", () => {
+      isBypassed = !isBypassed;
+      deck.dataset.bypass = String(isBypassed);
+      powerBtn.setAttribute("aria-pressed", String(!isBypassed));
+      showLcd(isBypassed ? "EQ BYPASS" : "EQ ACTIVE");
+      emitChange();
     });
-  }
-  function applyEqPreset(name, customVals = null) {
-    const vals = (name === "custom" && Array.isArray(customVals) && customVals.length === 10) ? customVals : (EQ_PRESETS[name] || EQ_PRESETS.flat);
-    activePreset = (name === "custom" && customVals) ? "custom" : (EQ_PRESETS[name] ? name : "flat");
-    eqPreset.value = activePreset; eqGains = [...vals];
-    eqBandsEl.querySelectorAll(".eq-slider").forEach((sl, idx) => {
-      sl.value = vals[idx];
-      if (eqNodes[idx] && audioCtx) eqNodes[idx].gain.setTargetAtTime(vals[idx], audioCtx.currentTime, 0.015);
+
+    flatBtn.addEventListener("click", () => applyGainsArray(MP9_EQ_PRESETS.flat, "flat"));
+
+    presetSelect.addEventListener("change", () => {
+      const key = presetSelect.value;
+      if (MP9_EQ_PRESETS[key]) {
+        applyGainsArray(MP9_EQ_PRESETS[key], key);
+      }
     });
-    saveState();
+
+    presetSelect.value = MP9_EQ_PRESETS[initialPreset] || initialPreset === "custom" ? initialPreset : "flat";
+    deck.dataset.bypass = String(isBypassed);
+    powerBtn.setAttribute("aria-pressed", String(!isBypassed));
+    lcd.textContent = isBypassed ? "EQ BYPASS" : preampLabel;
+
+    return {
+      setGains: applyGainsArray,
+      setBypass(flag) {
+        isBypassed = Boolean(flag);
+        deck.dataset.bypass = String(isBypassed);
+        powerBtn.setAttribute("aria-pressed", String(!isBypassed));
+        lcd.textContent = isBypassed ? "EQ BYPASS" : preampLabel;
+        emitChange();
+      },
+    };
   }
   function renderPlaylist() {
     plList.innerHTML = "";
@@ -2199,9 +3209,12 @@
         const del = document.createElement("button");
         del.className = "pl-item-del"; del.type = "button"; del.innerHTML = "&times;";
         del.addEventListener("click", (e) => {
-          e.stopPropagation(); URL.revokeObjectURL(t.url); playlist.splice(idx, 1);
+          e.stopPropagation();
+          if (t.url && t.url.startsWith("blob:")) URL.revokeObjectURL(t.url);
+          playlist.splice(idx, 1);
           if (idx === currentIndex) loadTrack(0, false); else if (idx < currentIndex) currentIndex--;
           renderPlaylist();
+          saveState();
         });
         row.appendChild(del);
       }
@@ -2217,8 +3230,14 @@
     const cur = playlist[currentIndex];
     const pct = cur && cur.duration ? ((cur.type === "file" ? audioEl.currentTime : synthElapsed) / cur.duration) * 100 : 0;
     updateRing(pct);
-    if (key !== "xbox" && VIZ_MODES[vizIndex] === "Xbox Smoke") {
+    if (key === "xbox") {
+      vizIndex = VIZ_MODES.indexOf("Xbox Smoke");
+      vizFadeAlpha = 0;
+      scheduleViz(true);
+    } else if (key !== "lime" && VIZ_MODES[vizIndex] === "Xbox Smoke") {
       vizIndex = 0;
+      vizFadeAlpha = 0;
+      scheduleViz(true);
     }
     setLcdTrackText(lastLcdText, true);
     flashBadge(SKINS[key].name);
@@ -2229,6 +3248,8 @@
     setSkin(SKIN_ORDER[(SKIN_ORDER.indexOf(currentSkin) + 1) % SKIN_ORDER.length]);
   }
   let vizBadgeTimer = null;
+  let vizFadeAlpha = 1;
+  let lastVizMode = "";
   function flashBadge(label) {
     vizBadge.textContent = label ?? VIZ_MODES[vizIndex];
     vizBadge.classList.add("visible");
@@ -2240,13 +3261,69 @@
   function setViz(idx) {
     const len = VIZ_MODES.length;
     let next = (idx + len) % len;
-    if (currentSkin !== "xbox" && VIZ_MODES[next] === "Xbox Smoke") {
+    if (currentSkin !== "xbox" && currentSkin !== "lime" && VIZ_MODES[next] === "Xbox Smoke") {
       next = (next + (idx >= vizIndex ? 1 : -1) + len) % len;
     }
     vizIndex = next;
+    vizFadeAlpha = 0;
+    if (vizIdleTimer !== null) { clearTimeout(vizIdleTimer); vizIdleTimer = null; }
+    scheduleViz(true);
     flashBadge(VIZ_MODES[vizIndex]);
     saveState();
     showToast(`Viz: ${VIZ_MODES[vizIndex]}`);
+  }
+  function probeTrackDuration(track) {
+    const probe = new Audio();
+    probe.preload = "metadata";
+    probe.src = track.url;
+    const cleanupProbe = () => { probe.src = ""; probe.load(); };
+    probe.addEventListener("loadedmetadata", () => {
+      if (isFinite(probe.duration)) {
+        track.duration = probe.duration;
+        renderPlaylist();
+        saveState();
+      }
+      cleanupProbe();
+    }, { once: true });
+    probe.addEventListener("error", cleanupProbe, { once: true });
+  }
+  function addFilePaths(paths, autoPlay = true) {
+    const convertFileSrc = window.__TAURI__?.core?.convertFileSrc;
+    if (!convertFileSrc || !Array.isArray(paths) || !paths.length) return 0;
+    let added = 0, firstIdx = -1;
+    paths.forEach(filePath => {
+      if (typeof filePath !== "string" || !/\.(mp3|wav|ogg|m4a|flac|aac|webm)$/i.test(filePath)) return;
+      const existingIdx = playlist.findIndex(t => t.type === "file" && t.path === filePath);
+      if (existingIdx !== -1) {
+        if (firstIdx === -1) firstIdx = existingIdx;
+        return;
+      }
+      const fileName = filePath.split(/[\\/]/).pop() || filePath;
+      const track = {
+        id: "file-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        title: fileName.replace(/\.[^/.]+$/, ""),
+        type: "file",
+        path: filePath,
+        url: convertFileSrc(filePath),
+        duration: 0
+      };
+      probeTrackDuration(track);
+      if (firstIdx === -1) firstIdx = playlist.length;
+      playlist.push(track);
+      added++;
+    });
+    if (added > 0) {
+      saveState();
+      renderPlaylist();
+      if (autoPlay && firstIdx !== -1) loadTrack(firstIdx, true);
+      showToast(`Added ${added} track${added > 1 ? "s" : ""}`);
+    } else if (firstIdx !== -1 && autoPlay) {
+      loadTrack(firstIdx, true);
+      showToast("Track already in playlist");
+    } else {
+      showToast("Drop MP3, WAV, OGG, or M4A files");
+    }
+    return added;
   }
   function addFiles(files) {
     let added = 0, firstIdx = -1;
@@ -2254,10 +3331,7 @@
       if (!file.type.startsWith("audio/") && !/\.(mp3|wav|ogg|m4a|flac|aac|webm)$/i.test(file.name)) return;
       const url = URL.createObjectURL(file);
       const track = { id: "file-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), title: file.name.replace(/\.[^/.]+$/, ""), type: "file", url, duration: 0 };
-      const probe = new Audio(); probe.preload = "metadata"; probe.src = url;
-      const cleanupProbe = () => { probe.src = ""; probe.load(); };
-      probe.addEventListener("loadedmetadata", () => { if (isFinite(probe.duration)) { track.duration = probe.duration; renderPlaylist(); } cleanupProbe(); }, { once: true });
-      probe.addEventListener("error", cleanupProbe, { once: true });
+      probeTrackDuration(track);
       if (firstIdx === -1) firstIdx = playlist.length;
       playlist.push(track); added++;
     });
@@ -2297,6 +3371,118 @@
   }
   bindSeek(visorSeekSlider);
 
+  function initMp9VolumeSlider({ initialVolume = 72, initialMuted = false, onVolumeChange } = {}) {
+    const pill = document.getElementById("mp9VolModule");
+    const input = document.getElementById("mp9VolInput");
+    const muteBtn = document.getElementById("mp9MuteBtn");
+    const readout = document.getElementById("mp9Readout");
+
+    let volPct = Math.max(0, Math.min(100, Number(initialVolume)));
+    let lastNonZeroVolume = volPct > 0 ? volPct : 70;
+    let mutedState = Boolean(initialMuted) || volPct === 0;
+    let readoutTimer = null;
+
+    function flashReadout() {
+      pill.classList.add("show-readout");
+      clearTimeout(readoutTimer);
+      readoutTimer = setTimeout(() => {
+        pill.classList.remove("show-readout");
+      }, 2000);
+    }
+
+    function render(notify = true) {
+      const displayPct = mutedState ? 0 : volPct;
+      pill.style.setProperty("--vol-pct", displayPct);
+      pill.dataset.muted = String(mutedState);
+      muteBtn.setAttribute("aria-pressed", String(mutedState));
+      input.value = String(displayPct);
+      readout.textContent = mutedState ? "MUTE" : `${volPct}%`;
+
+      if (notify && typeof onVolumeChange === "function") {
+        const normalized = displayPct / 100;
+        const perceptualGain = normalized === 0 ? 0 : Math.pow(normalized, 1.6);
+        onVolumeChange({
+          percent: volPct,
+          muted: mutedState,
+          gain: perceptualGain,
+        });
+      }
+    }
+
+    input.addEventListener("input", () => {
+      const next = Number(input.value);
+      volPct = next;
+      if (next > 0) {
+        lastNonZeroVolume = next;
+        mutedState = false;
+      } else {
+        mutedState = true;
+      }
+      render(true);
+      flashReadout();
+    });
+
+    input.addEventListener("pointerdown", () => {
+      pill.classList.add("is-dragging");
+      flashReadout();
+    });
+
+    window.addEventListener("pointerup", () => {
+      pill.classList.remove("is-dragging");
+    });
+
+    muteBtn.addEventListener("click", () => {
+      if (mutedState) {
+        mutedState = false;
+        volPct = lastNonZeroVolume || 70;
+      } else {
+        if (volPct > 0) lastNonZeroVolume = volPct;
+        mutedState = true;
+      }
+      render(true);
+      flashReadout();
+    });
+
+    pill.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        const step = e.shiftKey ? 1 : 5;
+        const delta = e.deltaY < 0 ? step : -step;
+        const base = mutedState ? 0 : volPct;
+        volPct = Math.max(0, Math.min(100, base + delta));
+        if (volPct > 0) {
+          lastNonZeroVolume = volPct;
+          mutedState = false;
+        } else {
+          mutedState = true;
+        }
+        render(true);
+        flashReadout();
+      },
+      { passive: false }
+    );
+
+    input.addEventListener("dblclick", () => {
+      volPct = 75;
+      lastNonZeroVolume = 75;
+      mutedState = false;
+      render(true);
+      flashReadout();
+    });
+
+    render(false);
+    return {
+      setVolume(pct, muted = false) {
+        volPct = Math.max(0, Math.min(100, Number(pct)));
+        if (volPct > 0) lastNonZeroVolume = volPct;
+        mutedState = Boolean(muted) || volPct === 0;
+        render(true);
+      },
+    };
+  }
+
+  let mp9VolController = null;
   function updateVolIcon() {
     volIcon.innerHTML = (isMuted || volume === 0)
       ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>'
@@ -2304,8 +3490,6 @@
   }
   btnMute.addEventListener("click", (e) => { e.stopPropagation(); volPop.classList.toggle("open"); });
   volPop.addEventListener("click", (e) => e.stopPropagation());
-  volMuteToggle.addEventListener("click", () => { isMuted = !isMuted; if (masterGain) masterGain.gain.value = isMuted ? 0 : volume; updateVolIcon(); saveState(); });
-  volSlider.addEventListener("input", () => { volume = Number(volSlider.value); if (volume > 0 && isMuted) isMuted = false; if (masterGain) masterGain.gain.value = isMuted ? 0 : volume; updateVolIcon(); saveState(); });
 
   document.addEventListener("click", () => { volPop.classList.remove("open"); });
 
@@ -2313,8 +3497,6 @@
     document.body.classList.toggle("bg-minimal", minimalBg);
   }
 
-  eqPreset.addEventListener("change", () => applyEqPreset(eqPreset.value));
-  eqResetBtn.addEventListener("click", () => { eqPreset.value = "flat"; applyEqPreset("flat"); balSlider.value = 0; balance = 0; balReadout.textContent = "C"; if (pannerNode) pannerNode.pan.value = 0; saveState(); });
   balSlider.addEventListener("input", () => { balance = Number(balSlider.value); if (pannerNode) pannerNode.pan.value = balance; balReadout.textContent = balance === 0 ? "C" : balance < 0 ? `L${Math.round(Math.abs(balance)*100)}` : `R${Math.round(balance*100)}`; saveState(); });
 
   function setWing(wing, tab, open) { wing.classList.toggle("open", open); tab.classList.toggle("active", open); saveState(); }
@@ -2323,6 +3505,14 @@
   eqCloseBtn.addEventListener("click", () => setWing(eqWing, tabEq, false));
   plCloseBtn.addEventListener("click", () => setWing(plWing, tabPl, false));
 
+  plDropLabel.addEventListener("click", (e) => {
+    const invoke = window.__TAURI__?.core?.invoke;
+    if (!invoke) return;
+    e.preventDefault();
+    invoke("pick_audio_files").then((paths) => {
+      if (Array.isArray(paths) && paths.length) addFilePaths(paths, true);
+    }).catch(() => {});
+  });
   fileInput.addEventListener("change", (e) => { if (e.target.files.length) addFiles(e.target.files); e.target.value = ""; });
   [maskDropzone, plDropLabel].forEach(el => {
     el.addEventListener("dragover", (e) => { e.preventDefault(); el.classList.add("dragover"); });
@@ -2334,7 +3524,7 @@
     if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
     if (e.code === "Space") { e.preventDefault(); togglePlay(); }
     else if (e.key === "v" || e.key === "V") setViz(vizIndex + 1);
-    else if (e.key === "m" || e.key === "M") volMuteToggle.click();
+    else if (e.key === "m" || e.key === "M") document.getElementById("mp9MuteBtn").click();
     else if (e.key === "s" || e.key === "S") cycleSkin();
     else if (e.key === "b" || e.key === "B") { minimalBg = !minimalBg; applyBgMode(); saveState(); showToast(minimalBg ? "Backdrop: Transparent" : "Backdrop: Ambient"); }
     else if (e.key === "e" || e.key === "E") tabEq.click();
@@ -2366,10 +3556,11 @@
       if (vizIdleTimer !== null) { clearTimeout(vizIdleTimer); vizIdleTimer = null; }
       if (vizRafId === null) vizRafId = requestAnimationFrame(renderViz);
     } else if (vizRafId === null && vizIdleTimer === null) {
+      const idleDelay = immediate ? 0 : (VIZ_MODES[vizIndex] === "Xbox Smoke" ? 16 : 160);
       vizIdleTimer = setTimeout(() => {
         vizIdleTimer = null;
         if (!document.hidden && vizRafId === null) vizRafId = requestAnimationFrame(renderViz);
-      }, immediate ? 0 : 160);
+      }, idleDelay);
     }
   }
   document.addEventListener("visibilitychange", () => {
@@ -2419,20 +3610,20 @@
     }
   })();
 
-  function renderNcsOrb(W, H, cx, cy, pal, bassAvg) {
+  function renderNcsOrb(W, H, cx, cy, pal, bassAvg, reactive) {
     // Smooth FFT bins (fast attack, smooth decay)
     let midSum = 0, highSum = 0;
     for (let i = 0; i < 64; i++) {
-      const target = freqData[i] / 255;
+      const target = vizBins[i] / 255;
       const cur = ncsSmoothFreq[i];
       const v = cur + (target - cur) * (target > cur ? 0.58 : 0.16);
       ncsSmoothFreq[i] = v;
       if (i >= 5 && i < 22) midSum += v;
       else if (i >= 22 && i < 50) highSum += v;
     }
-    const bass = (ncsSmoothFreq[1] + ncsSmoothFreq[2] + ncsSmoothFreq[3] + ncsSmoothFreq[4]) * 0.25;
-    const mid = midSum / 17;
-    const high = highSum / 28;
+    const bass = reactive ? Math.min(1, reactive.bass * 0.75 + reactive.kickImpulse * 0.35) : (ncsSmoothFreq[1] + ncsSmoothFreq[2] + ncsSmoothFreq[3] + ncsSmoothFreq[4]) * 0.25;
+    const mid = reactive ? (reactive.lowMid * 0.45 + reactive.highMid * 0.55) : midSum / 17;
+    const high = reactive ? (reactive.presence * 0.45 + reactive.treble * 0.55) : highSum / 28;
 
     // Keep sphere round even on wide visor skin (Acid Head)
     const cw = vizCanvas.clientWidth || W;
@@ -2730,37 +3921,545 @@
     ctx.restore();
   }
 
+  /* ================== AUDIO REACTIVE ENGINE (Hz-Accurate + AGC + Onset) ================== */
+  const vizBins = new Uint8Array(64);
+  const mp9VisorStage = document.getElementById("mp9VisorStage");
+
+  function createAudioReactiveEngine() {
+    const HIST_LEN = 40;
+    const kickHistory = new Float32Array(HIST_LEN);
+    const snareHistory = new Float32Array(HIST_LEN);
+    let histIdx = 0;
+
+    // Band indices: 0=sub(20-60), 1=bass(60-160), 2=lowMid(160-500), 3=highMid(500-2500), 4=presence(2500-6000), 5=treble(6000-16000)
+    const BAND_RANGES = [
+      [20, 60],
+      [60, 160],
+      [160, 500],
+      [500, 2500],
+      [2500, 6000],
+      [6000, 16000],
+    ];
+    const MIN_FLOORS = new Float32Array([0.08, 0.08, 0.07, 0.06, 0.05, 0.04]);
+    const ATTACKS = new Float32Array([0.38, 0.55, 0.36, 0.42, 0.52, 0.50]);
+    const RELEASES = new Float32Array([0.10, 0.14, 0.11, 0.12, 0.15, 0.16]);
+
+    const peaks = new Float32Array([0.14, 0.14, 0.12, 0.10, 0.08, 0.07]);
+    const rawBands = new Float32Array(6);
+    const smoothBands = new Float32Array(6);
+    let prevBassRaw = 0;
+    let prevPresenceRaw = 0;
+    let kickImpulse = 0;
+    let snareImpulse = 0;
+    let smoothCentroid = 0.25;
+    let idleT = 0;
+
+    let cachedSampleRate = 0;
+    let cachedFftSize = 0;
+    const binStart = new Int32Array(6);
+    const binEnd = new Int32Array(6);
+    const logBinMap = new Int32Array(64);
+
+    let localFreq = null;
+    let localWave = null;
+
+    const out = {
+      sub: 0,
+      bass: 0,
+      lowMid: 0,
+      highMid: 0,
+      presence: 0,
+      treble: 0,
+      centroid: 0.25,
+      kickImpulse: 0,
+      snareImpulse: 0,
+      freqData: null,
+      timeData: null,
+      active: false,
+    };
+
+    function rebuildBinMaps(sampleRate, fftSize) {
+      cachedSampleRate = sampleRate;
+      cachedFftSize = fftSize;
+      const maxBin = (fftSize >> 1) - 1;
+      const hzPerBin = sampleRate / fftSize;
+      for (let b = 0; b < 6; b++) {
+        binStart[b] = Math.max(1, Math.min(maxBin, Math.floor(BAND_RANGES[b][0] / hzPerBin)));
+        binEnd[b] = Math.max(binStart[b] + 1, Math.min(maxBin + 1, Math.ceil(BAND_RANGES[b][1] / hzPerBin)));
+      }
+      // Logarithmic 64-bin map from 25 Hz to 16 kHz for shared visualizers
+      for (let i = 0; i < 64; i++) {
+        const hz = 25 * Math.pow(16000 / 25, i / 63);
+        logBinMap[i] = Math.max(1, Math.min(maxBin, Math.round(hz / hzPerBin)));
+      }
+    }
+
+    function update(analyserNode, playing, extFreq = null, extWave = null) {
+      const hasExt = Boolean(extFreq && playing);
+      const hasAnalyser = Boolean(analyserNode && playing);
+      out.active = hasExt || hasAnalyser;
+
+      if (hasExt) {
+        out.freqData = extFreq;
+        out.timeData = extWave;
+        // Map 64-bin external loopback FFT proportionally
+        const ranges64 = [[0, 3], [3, 8], [8, 18], [18, 34], [34, 48], [48, 64]];
+        let weightedSum = 0, magSum = 0;
+        for (let b = 0; b < 6; b++) {
+          let sum = 0;
+          const s = ranges64[b][0], e = ranges64[b][1];
+          for (let i = s; i < e; i++) sum += extFreq[i];
+          rawBands[b] = sum / ((e - s) * 255);
+        }
+        for (let i = 0; i < 64; i++) {
+          const m = extFreq[i];
+          vizBins[i] = m;
+          weightedSum += i * m;
+          magSum += m;
+        }
+        const rawCent = magSum > 10 ? Math.min(1, (weightedSum / magSum) / 40) : 0.25;
+        smoothCentroid += (rawCent - smoothCentroid) * 0.14;
+      } else if (hasAnalyser) {
+        const sr = analyserNode.context.sampleRate || 48000;
+        const fftSize = analyserNode.fftSize;
+        if (sr !== cachedSampleRate || fftSize !== cachedFftSize) {
+          rebuildBinMaps(sr, fftSize);
+        }
+        if (!localFreq || localFreq.length !== analyserNode.frequencyBinCount) {
+          localFreq = new Uint8Array(analyserNode.frequencyBinCount);
+          localWave = new Uint8Array(fftSize);
+        }
+        analyserNode.getByteFrequencyData(localFreq);
+        analyserNode.getByteTimeDomainData(localWave);
+        out.freqData = localFreq;
+        out.timeData = localWave;
+
+        for (let b = 0; b < 6; b++) {
+          let sum = 0;
+          const s = binStart[b], e = binEnd[b];
+          for (let i = s; i < e; i++) sum += localFreq[i];
+          rawBands[b] = sum / ((e - s) * 255);
+        }
+        for (let i = 0; i < 64; i++) {
+          vizBins[i] = localFreq[logBinMap[i]];
+        }
+
+        // Spectral centroid across 20 Hz - 16 kHz
+        let weightedSum = 0, magSum = 0;
+        const cStart = binStart[0], cEnd = binEnd[5];
+        for (let i = cStart; i < cEnd; i++) {
+          const m = localFreq[i];
+          weightedSum += i * m;
+          magSum += m;
+        }
+        const rawCent = magSum > 20 ? Math.min(1, ((weightedSum / magSum) - cStart) / Math.max(1, (cEnd - cStart) * 0.42)) : 0.25;
+        smoothCentroid += (rawCent - smoothCentroid) * 0.14;
+      } else {
+        // Smooth idle breathing fallback when paused or unloaded
+        idleT += 0.022;
+        rawBands[0] = 0.08 + 0.04 * Math.sin(idleT * 0.85);
+        rawBands[1] = 0.07 + 0.04 * Math.sin(idleT * 1.15);
+        rawBands[2] = 0.08 + 0.04 * Math.cos(idleT * 0.95);
+        rawBands[3] = 0.07 + 0.03 * Math.sin(idleT * 1.35);
+        rawBands[4] = 0.04 + 0.02 * Math.cos(idleT * 1.5);
+        rawBands[5] = 0.03 + 0.02 * Math.sin(idleT * 1.8);
+        smoothCentroid += (0.22 - smoothCentroid) * 0.08;
+        out.freqData = null;
+        out.timeData = null;
+        for (let i = 0; i < 64; i++) {
+          const w = Math.sin(idleT * 1.4 + i * 0.22) * 0.5 + 0.5;
+          vizBins[i] = Math.max(4, Math.floor(26 * w * Math.exp(-i / 36)));
+        }
+      }
+
+      // Adaptive Auto-Gain (AGC) + Asymmetric Attack/Release Smoothing
+      for (let b = 0; b < 6; b++) {
+        const raw = rawBands[b];
+        peaks[b] = Math.max(MIN_FLOORS[b], peaks[b] * 0.994, raw);
+        const norm = Math.min(1, raw / peaks[b]);
+        const coeff = norm > smoothBands[b] ? ATTACKS[b] : RELEASES[b];
+        smoothBands[b] += (norm - smoothBands[b]) * coeff;
+      }
+
+      // Spectral Flux Onset Detection (rolling 40-frame history)
+      if (out.active) {
+        let kickSum = 0, snareSum = 0;
+        for (let i = 0; i < HIST_LEN; i++) {
+          kickSum += kickHistory[i];
+          snareSum += snareHistory[i];
+        }
+        const kickAvg = kickSum / HIST_LEN;
+        const snareAvg = snareSum / HIST_LEN;
+
+        const kickFlux = rawBands[1] - kickAvg;
+        if (kickFlux > 0.045 && rawBands[1] > prevBassRaw) {
+          kickImpulse = Math.min(1, Math.max(kickImpulse, kickFlux * 5.2));
+        } else {
+          kickImpulse *= 0.84;
+        }
+
+        const snareFlux = rawBands[4] - snareAvg;
+        if (snareFlux > 0.035 && rawBands[4] > prevPresenceRaw) {
+          snareImpulse = Math.min(1, Math.max(snareImpulse, snareFlux * 6.0));
+        } else {
+          snareImpulse *= 0.80;
+        }
+
+        kickHistory[histIdx] = rawBands[1];
+        snareHistory[histIdx] = rawBands[4];
+        histIdx = (histIdx + 1) % HIST_LEN;
+        prevBassRaw = rawBands[1];
+        prevPresenceRaw = rawBands[4];
+      } else {
+        kickImpulse *= 0.85;
+        snareImpulse *= 0.85;
+      }
+
+      out.sub = smoothBands[0];
+      out.bass = smoothBands[1];
+      out.lowMid = smoothBands[2];
+      out.highMid = smoothBands[3];
+      out.presence = smoothBands[4];
+      out.treble = smoothBands[5];
+      out.centroid = smoothCentroid;
+      out.kickImpulse = kickImpulse;
+      out.snareImpulse = snareImpulse;
+      return out;
+    }
+
+    return { update };
+  }
+
+  const audioEngine = createAudioReactiveEngine();
+
+  function createXboxPlasmaVisualizer(canvas, visorStageEl = null) {
+    const ctx = canvas.getContext("2d", { alpha: false });
+
+    // Offscreen feedback buffer for silky volumetric plasma trails
+    const fb = document.createElement("canvas");
+    const fbCtx = fb.getContext("2d");
+
+    // Preallocated shockwave ring pool (triggered by kickImpulse)
+    const shockwaves = Array.from({ length: 6 }, () => ({ active: false, r: 0, alpha: 0 }));
+    let kickCooldown = 0;
+
+    // Preallocated radial plasma flare pool (triggered by snareImpulse)
+    const flares = Array.from({ length: 8 }, () => ({ active: false, angle: 0, len: 0, alpha: 0 }));
+    let snareCooldown = 0;
+
+    // Floating bio-spores
+    const spores = Array.from({ length: 26 }, () => ({
+      angle: Math.random() * Math.PI * 2,
+      dist: 0.14 + Math.random() * 0.40,
+      speed: (Math.random() * 0.008 + 0.003) * (Math.random() < 0.5 ? 1 : -1),
+      size: Math.random() * 1.9 + 0.7,
+      alpha: Math.random() * 0.6 + 0.25,
+    }));
+
+    let t = 0;
+
+    function syncSize() {
+      const w = Math.max(160, canvas.clientWidth || canvas.width || 320);
+      const h = Math.max(120, canvas.clientHeight || canvas.height || 220);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        fb.width = w;
+        fb.height = h;
+      }
+    }
+
+    function spawnShockwave() {
+      for (let i = 0; i < shockwaves.length; i++) {
+        if (!shockwaves[i].active) {
+          shockwaves[i].active = true;
+          shockwaves[i].r = 0.08;
+          shockwaves[i].alpha = 0.72;
+          return;
+        }
+      }
+    }
+
+    function spawnSnareFlares(intensity) {
+      let spawned = 0;
+      for (let i = 0; i < flares.length && spawned < 3; i++) {
+        if (!flares[i].active) {
+          flares[i].active = true;
+          flares[i].angle = Math.random() * Math.PI * 2;
+          flares[i].len = 0.45 + Math.random() * 0.45;
+          flares[i].alpha = 0.45 + intensity * 0.35;
+          spawned++;
+        }
+      }
+    }
+
+    function drawElectricArc(targetCtx, cx, cy, radius, intensity, centroid) {
+      const angleStart = Math.random() * Math.PI * 2;
+      const angleSpan = 0.65 + Math.random() * 1.0;
+      const steps = 10;
+
+      targetCtx.save();
+      targetCtx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const p = i / steps;
+        const a = angleStart + angleSpan * p;
+        const jitter = (Math.random() - 0.5) * (12 + intensity * 20);
+        const r = radius * (0.62 + 0.28 * Math.sin(p * Math.PI)) + jitter;
+        const x = cx + Math.cos(a) * r;
+        const y = cy + Math.sin(a) * r * 0.78;
+        if (i === 0) targetCtx.moveTo(x, y);
+        else targetCtx.lineTo(x, y);
+      }
+      const rCol = Math.round(130 + centroid * 65);
+      const bCol = Math.round(50 + centroid * 65);
+      targetCtx.strokeStyle = `rgba(${rCol}, 255, ${bCol}, ${0.28 + intensity * 0.36})`;
+      targetCtx.lineWidth = 1.0 + intensity * 1.2;
+      targetCtx.shadowColor = "#6dff1a";
+      targetCtx.shadowBlur = 9;
+      targetCtx.stroke();
+      targetCtx.restore();
+    }
+
+    /**
+     * Call once per requestAnimationFrame with AudioReactiveEngine output
+     * (or pass null when paused for smooth idle Xbox dashboard breathing)
+     */
+    function render(audioState = null, playing = false) {
+      syncSize();
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w * 0.5;
+      const cy = h * 0.52;
+      const baseR = Math.min(w, h) * 0.44;
+
+      const sub = audioState ? audioState.sub : 0.10;
+      const bass = audioState ? audioState.bass : 0.08;
+      const lowMid = audioState ? audioState.lowMid : 0.08;
+      const highMid = audioState ? audioState.highMid : 0.06;
+      const treble = audioState ? audioState.treble : 0.04;
+      const centroid = audioState ? audioState.centroid : 0.22;
+      const kick = audioState ? audioState.kickImpulse : 0;
+      const snare = audioState ? audioState.snareImpulse : 0;
+      const timeData = audioState ? audioState.timeData : null;
+
+      // Spectral Centroid color temperature (0 = abyssal emerald, 1 = electric acid-lime)
+      const cR = Math.round(18 + centroid * 115);
+      const cG = Math.round(185 + centroid * 70);
+      const cB = Math.round(35 + centroid * 25);
+
+      t += 0.015 + highMid * 0.028 + lowMid * 0.012;
+
+      // Sub-Bass (20-60 Hz): outer visor rim glow
+      if (visorStageEl) {
+        const rimAlpha = (0.14 + sub * 0.28).toFixed(2);
+        const rimBlur = (12 + sub * 18).toFixed(1);
+        visorStageEl.style.boxShadow = `inset 0 0 ${rimBlur}px rgba(80, 255, 25, ${rimAlpha})`;
+      }
+
+      // Kick & Snare onset triggers
+      if (kickCooldown > 0) kickCooldown--;
+      if (kick > 0.45 && kickCooldown === 0) {
+        spawnShockwave();
+        kickCooldown = 8;
+      }
+      if (snareCooldown > 0) snareCooldown--;
+      if (snare > 0.42 && snareCooldown === 0) {
+        spawnSnareFlares(snare);
+        snareCooldown = 6;
+      }
+
+      // 1. Feedback Swirl Pass (lowMid controls viscosity, kick punches zoom 1.015 -> 1.055, highMid drives rotation)
+      fbCtx.save();
+      fbCtx.globalCompositeOperation = "source-over";
+      const clearAlpha = 0.36 - lowMid * 0.11;
+      fbCtx.fillStyle = `rgba(0, 4, 0, ${clearAlpha.toFixed(3)})`;
+      fbCtx.fillRect(0, 0, w, h);
+
+      fbCtx.translate(cx, cy);
+      const zoom = 1.015 + kick * 0.040;
+      const twist = 0.008 + highMid * 0.024;
+      fbCtx.rotate(twist);
+      fbCtx.scale(zoom, zoom);
+      fbCtx.globalAlpha = 0.71 + lowMid * 0.06;
+      fbCtx.drawImage(canvas, -cx, -cy);
+      fbCtx.restore();
+
+      // 2. Additive Volumetric Layers (clamped to prevent whiteout)
+      fbCtx.save();
+      fbCtx.globalCompositeOperation = "lighter";
+
+      // Low-Mids (160-500 Hz): Volumetric plasma lobe radius & swirling tendrils
+      const lobeCount = 4;
+      for (let i = 0; i < lobeCount; i++) {
+        const a = t * (0.85 + i * 0.22) + (i * Math.PI * 2) / lobeCount;
+        const orbit = baseR * (0.25 + 0.16 * Math.sin(t * 0.8 + i) + lowMid * 0.22);
+        const lx = cx + Math.cos(a) * orbit * 1.15;
+        const ly = cy + Math.sin(a * 1.15) * orbit * 0.72;
+        const lr = baseR * (0.30 + lowMid * 0.34 + (i % 2) * 0.08);
+
+        const grad = fbCtx.createRadialGradient(lx, ly, lr * 0.04, lx, ly, lr);
+        grad.addColorStop(0, `rgba(${cR}, ${cG}, ${cB}, ${0.12 + lowMid * 0.14})`);
+        grad.addColorStop(0.35, `rgba(24, ${Math.round(160 + centroid * 65)}, 10, ${0.13 + lowMid * 0.13})`);
+        grad.addColorStop(0.72, "rgba(3, 62, 2, 0.07)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+        fbCtx.fillStyle = grad;
+        fbCtx.beginPath();
+        fbCtx.arc(lx, ly, lr, 0, Math.PI * 2);
+        fbCtx.fill();
+      }
+
+      // High-Mids / Vocals (500 Hz - 2.5 kHz) + Snare micro-distortion: Waveform Plasma Ribbon
+      fbCtx.beginPath();
+      const segments = 56;
+      for (let i = 0; i <= segments; i++) {
+        const u = i / segments;
+        const x = w * 0.08 + u * w * 0.84;
+        const env = Math.sin(u * Math.PI);
+        let sample = Math.sin(u * 10 + t * 3.0) * 0.14;
+        if (timeData && playing) {
+          const idx = Math.floor(u * (timeData.length - 1));
+          sample = (timeData[idx] - 128) / 128;
+        }
+        const snareKick = snare > 0.12 ? (Math.random() - 0.5) * snare * 0.28 : 0;
+        const y = cy + (sample * (0.55 + highMid * 0.95) + snareKick) * env * (h * 0.34);
+        if (i === 0) fbCtx.moveTo(x, y);
+        else fbCtx.lineTo(x, y);
+      }
+      fbCtx.strokeStyle = `rgba(${Math.min(180, cR + 40)}, 255, ${cB + 15}, ${0.30 + highMid * 0.38})`;
+      fbCtx.lineWidth = 1.4 + highMid * 2.1;
+      fbCtx.shadowColor = "#4cff00";
+      fbCtx.shadowBlur = 7 + highMid * 7;
+      fbCtx.stroke();
+
+      // Kick / Bass Nucleus (intensifies on kickImpulse)
+      const coreR = baseR * (0.22 + bass * 0.16 + kick * 0.18);
+      const coreGrad = fbCtx.createRadialGradient(cx, cy, 1, cx, cy, coreR);
+      coreGrad.addColorStop(0, `rgba(${Math.min(200, cR + 60)}, 255, ${cB + 35}, ${0.15 + kick * 0.26})`);
+      coreGrad.addColorStop(0.42, `rgba(45, 200, 12, ${0.12 + bass * 0.14})`);
+      coreGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      fbCtx.fillStyle = coreGrad;
+      fbCtx.beginPath();
+      fbCtx.arc(cx, cy, coreR, 0, Math.PI * 2);
+      fbCtx.fill();
+
+      // Treble / Hi-Hats (6-16 kHz): Perimeter bio-electric lightning arcs
+      if (treble > 0.30 && Math.random() < treble * 0.85) {
+        drawElectricArc(fbCtx, cx, cy, baseR * 0.92, treble, centroid);
+      }
+
+      fbCtx.restore();
+
+      // 3. Composite Sub-Bass Background Aura + Feedback Buffer to Main Visor Canvas
+      ctx.globalCompositeOperation = "source-over";
+      const auraR = baseR * (0.95 + sub * 0.45);
+      const aura = ctx.createRadialGradient(cx, cy, 2, cx, cy, auraR);
+      aura.addColorStop(0, `rgba(12, ${Math.round(52 + sub * 45)}, 6, 1)`);
+      aura.addColorStop(0.65, `rgba(3, ${Math.round(18 + sub * 20)}, 2, 1)`);
+      aura.addColorStop(1, "#010501");
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.drawImage(fb, 0, 0);
+      ctx.restore();
+
+      // 4. Kick Shockwave Rings + Snare Radial Flares + Treble Bio-Spores
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      for (let i = 0; i < shockwaves.length; i++) {
+        const sw = shockwaves[i];
+        if (!sw.active) continue;
+        sw.r += 0.042;
+        sw.alpha *= 0.89;
+        if (sw.alpha < 0.03 || sw.r > 1.25) {
+          sw.active = false;
+          continue;
+        }
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, baseR * sw.r * 1.18, baseR * sw.r * 0.86, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(125, 255, 45, ${sw.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < flares.length; i++) {
+        const fl = flares[i];
+        if (!fl.active) continue;
+        fl.alpha *= 0.82;
+        if (fl.alpha < 0.03) {
+          fl.active = false;
+          continue;
+        }
+        const r0 = baseR * 0.18;
+        const r1 = baseR * fl.len;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(fl.angle) * r0, cy + Math.sin(fl.angle) * r0 * 0.78);
+        ctx.lineTo(cx + Math.cos(fl.angle) * r1, cy + Math.sin(fl.angle) * r1 * 0.78);
+        ctx.strokeStyle = `rgba(175, 255, 85, ${fl.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+
+      for (const s of spores) {
+        s.angle += s.speed * (1 + highMid * 2.2 + treble * 3.8);
+        const r = baseR * (s.dist + sub * 0.12 + kick * 0.08);
+        const sx = cx + Math.cos(s.angle) * r * 1.2;
+        const sy = cy + Math.sin(s.angle) * r * 0.82;
+        ctx.fillStyle = `rgba(165, 255, 70, ${s.alpha * (0.28 + treble * 0.58)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, s.size * (0.85 + treble * 0.55), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    return { render };
+  }
+
+  const xboxPlasma = createXboxPlasmaVisualizer(vizCanvas, mp9VisorStage);
+
   function renderViz() {
     vizRafId = null;
     if (document.hidden) return;
-    scheduleViz(false);
 
     const W = vizCanvas.width, H = vizCanvas.height, cx = W / 2, cy = H / 2;
     const pal = SKINS[currentSkin];
     const mode = VIZ_MODES[vizIndex];
 
-    if (spotifyMode && spotifyState.playing) {
-      freqData.set(extFreqData);
-      waveData.set(extWaveData);
-    } else if (analyser && isPlaying) {
-      analyser.getByteFrequencyData(freqData);
-      analyser.getByteTimeDomainData(waveData);
+    if (mode !== lastVizMode) {
+      lastVizMode = mode;
+      vizFadeAlpha = 0;
+      ctx.clearRect(0, 0, W, H);
+    }
+    vizFadeAlpha = Math.min(1, vizFadeAlpha + (isPlaying ? 0.14 : 0.25));
+    vizCanvas.style.opacity = vizFadeAlpha.toFixed(3);
+    scheduleViz(vizFadeAlpha < 1);
+
+    const spActive = spotifyMode && spotifyState.playing;
+    const reactive = audioEngine.update(
+      spActive ? null : (isPlaying ? analyser : null),
+      spActive || isPlaying,
+      spActive ? extFreqData : null,
+      spActive ? extWaveData : null
+    );
+
+    if (reactive.timeData) {
+      waveData = reactive.timeData;
     } else {
-      for (let i = 0; i < freqData.length; i++) {
-        const w = Math.sin(phase * 1.6 + i * 0.22) * 0.5 + 0.5;
-        freqData[i] = Math.max(4, Math.floor((isPlaying ? 90 : 28) * w * Math.exp(-i / 70)));
-      }
       for (let i = 0; i < waveData.length; i++) {
         waveData[i] = 128 + Math.sin(phase * 2.4 + i * 0.09) * 14 * Math.sin((i / waveData.length) * Math.PI);
       }
     }
 
-    const bassAvg = (freqData[1] + freqData[2] + freqData[3] + freqData[4]) / (4 * 255);
-    phase += 0.025 + bassAvg * 0.055;
+    const bassAvg = Math.min(1, reactive.bass * 0.72 + reactive.kickImpulse * 0.28);
+    phase += 0.024 + reactive.highMid * 0.045 + reactive.bass * 0.02;
 
-    // Pulse visible wing speaker cones to the bass!
-    if (isPlaying) {
-      const bump = 1 + bassAvg * 0.14;
+    // Pulse visible wing speaker cones to the bass & kick!
+    if (isPlaying || spActive) {
+      const bump = 1 + bassAvg * 0.15;
       if (Math.abs(bump - lastConeBump) > 0.015) {
         lastConeBump = bump;
         const tf = `scale(${bump.toFixed(3)})`;
@@ -2773,42 +4472,25 @@
       }
     }
 
+    if (mode === "Xbox Smoke") {
+      xboxPlasma.render(reactive, spActive || isPlaying);
+      return;
+    }
+
     ctx.fillStyle = mode === "Alchemy" ? "rgba(2, 6, 12, 0.22)" : mode === "NCS Orb" ? "rgba(2, 5, 10, 0.62)" : "rgba(2, 6, 10, 0.42)";
     ctx.fillRect(0, 0, W, H);
 
-    if (mode === "Xbox Smoke") {
-      let smokeBass = 0;
-      let smokeMid = 0;
-      const activeAudio = (spotifyMode && spotifyState.playing) || (analyser && isPlaying);
-      if (activeAudio) {
-        for (let i = 0; i < 10; i++) smokeBass += freqData[i];
-        for (let i = 10; i < 46; i++) smokeMid += freqData[i];
-        smokeBass /= (10 * 255);
-        smokeMid /= (36 * 255);
+    ctx.save();
+    ctx.globalAlpha = vizFadeAlpha;
 
-        const delta = Math.max(0, smokeBass - avgBass);
-        avgBass = avgBass * 0.92 + smokeBass * 0.08;
-        const targetPulse = Math.min(0.6, smokeBass * 0.32 + delta * 1.6);
-        if (targetPulse > beatPulse) {
-          beatPulse += (targetPulse - beatPulse) * 0.22;
-        } else {
-          beatPulse *= 0.945;
-        }
-      } else {
-        smokeBass = 0.16 + Math.sin(phase * 1.1) * 0.04;
-        smokeMid = 0.14 + Math.cos(phase * 0.9) * 0.04;
-        beatPulse = 0.08 + Math.sin(phase * 1.2) * 0.04;
-      }
-      smokeTime += isPlaying ? (0.020 + beatPulse * 0.016) : 0.009;
-      drawXboxVortex(W, H, smokeBass, smokeMid, beatPulse);
-    } else if (mode === "NCS Orb") {
-      renderNcsOrb(W, H, cx, cy, pal, bassAvg);
+    if (mode === "NCS Orb") {
+      renderNcsOrb(W, H, cx, cy, pal, bassAvg, reactive);
     } else if (mode === "Alchemy") {
-      const rBase = Math.min(W, H) * 0.22 + bassAvg * 22;
+      const rBase = Math.min(W, H) * 0.22 + bassAvg * 24;
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(phase * 0.35);
       for (let i = 0; i < 48; i++) {
         const ang = (i / 48) * Math.PI * 2;
-        const bin = freqData[(i * 2) % 64] / 255;
+        const bin = vizBins[(i * 2) % 64] / 255;
         const len = rBase * 0.65 + bin * (Math.min(W, H) * 0.28);
         ctx.beginPath(); ctx.strokeStyle = i % 2 === 0 ? pal.primary : pal.secondary; ctx.lineWidth = 2.5 + bin * 3;
         ctx.moveTo(Math.cos(ang) * rBase * 0.52, Math.sin(ang) * rBase * 0.52);
@@ -2837,7 +4519,7 @@
       const bg = ctx.createLinearGradient(0, baseY, 0, baseY - maxH);
       bg.addColorStop(0, pal.secondary); bg.addColorStop(0.55, pal.primary); bg.addColorStop(1, pal.hot);
       for (let i = 0; i < bars; i++) {
-        const bh = Math.max(4, (freqData[i * 2] / 255) * maxH);
+        const bh = Math.max(4, (vizBins[i * 2] / 255) * maxH);
         peakCaps[i] = bh > peakCaps[i] ? bh : Math.max(4, peakCaps[i] - 2.2);
         const x = startX + i * (barW + gap);
         ctx.fillStyle = bg; ctx.fillRect(x, baseY - bh, barW, bh);
@@ -2846,7 +4528,7 @@
     } else if (mode === "Fire") {
       const cols = 38, cw = W / cols;
       for (let i = 0; i < cols; i++) {
-        const fh = Math.max(10, (freqData[(i * 2) % 64] / 255) * (0.75 + Math.sin(phase * 7 + i * 1.4) * 0.25) * H * 0.78);
+        const fh = Math.max(10, (vizBins[(i * 2) % 64] / 255) * (0.75 + Math.sin(phase * 7 + i * 1.4) * 0.25) * H * 0.78);
         const g = ctx.createLinearGradient(0, H, 0, H - fh);
         g.addColorStop(0, "#fff7ed"); g.addColorStop(0.28, pal.primary); g.addColorStop(0.68, pal.secondary); g.addColorStop(1, "transparent");
         ctx.fillStyle = g; ctx.fillRect(i * cw, H - fh, cw + 1, fh);
@@ -2854,12 +4536,13 @@
     } else {
       ctx.save(); ctx.translate(cx, cy);
       for (let i = 0; i < 6; i++) {
-        const bin = freqData[i * 6 + 2] / 255;
+        const bin = vizBins[i * 9 + 2] / 255;
         ctx.beginPath(); ctx.arc(0, 0, 24 + i * 24 + bin * 26, 0, Math.PI * 2);
-        ctx.strokeStyle = i % 2 === 0 ? pal.primary : pal.secondary; ctx.lineWidth = 2 + bin * 5; ctx.globalAlpha = 0.25 + bin * 0.75; ctx.stroke();
+        ctx.strokeStyle = i % 2 === 0 ? pal.primary : pal.secondary; ctx.lineWidth = 2 + bin * 5; ctx.globalAlpha = (0.25 + bin * 0.75) * vizFadeAlpha; ctx.stroke();
       }
       ctx.restore();
     }
+    ctx.restore();
   }
 
   /* ================== SPOTIFY SMTC + LOOPBACK VISUALIZER ================== */
@@ -3117,6 +4800,24 @@
     if (closeBtn) closeBtn.addEventListener("click", () => tauriWin?.close());
 
     if (tauriWin) {
+      if (typeof tauriWin.onDragDropEvent === "function") {
+        tauriWin.onDragDropEvent((event) => {
+          const type = event?.payload?.type;
+          if (type === "enter" || type === "over") {
+            maskDropzone.classList.add("dragover");
+            plDropLabel.classList.add("dragover");
+          } else if (type === "leave") {
+            maskDropzone.classList.remove("dragover");
+            plDropLabel.classList.remove("dragover");
+          } else if (type === "drop") {
+            maskDropzone.classList.remove("dragover");
+            plDropLabel.classList.remove("dragover");
+            if (Array.isArray(event.payload.paths) && event.payload.paths.length) {
+              addFilePaths(event.payload.paths, true);
+            }
+          }
+        }).catch(() => {});
+      }
       const skinHitCanvas = document.createElement("canvas");
       const skinHitCtx = skinHitCanvas.getContext("2d", { willReadFrequently: true });
       let cachedHitSrc = "";
@@ -3159,26 +4860,85 @@
     }
   })();
 
-  buildEQ();
   const saved = loadSavedState();
   if (saved) {
     if (saved.skin && SKINS[saved.skin]) currentSkin = saved.skin;
     if (typeof saved.vizIndex === "number" && saved.vizIndex >= 0 && saved.vizIndex < VIZ_MODES.length) vizIndex = saved.vizIndex;
-    if (typeof saved.volume === "number") { volume = Math.min(1, Math.max(0, saved.volume)); volSlider.value = volume; }
+    if (typeof saved.volume === "number") { volume = Math.min(1, Math.max(0, saved.volume)); }
     if (typeof saved.isMuted === "boolean") isMuted = saved.isMuted;
     if (typeof saved.shuffle === "boolean") { shuffle = saved.shuffle; btnShuffle.classList.toggle("active", shuffle); }
     if (typeof saved.repeat === "boolean") { repeat = saved.repeat; btnRepeat.classList.toggle("active", repeat); }
     if (typeof saved.balance === "number") { balance = saved.balance; balSlider.value = balance; balReadout.textContent = balance === 0 ? "C" : balance < 0 ? `L${Math.round(Math.abs(balance)*100)}` : `R${Math.round(balance*100)}`; }
-    if (saved.eqPreset === "custom" && Array.isArray(saved.eqGains)) applyEqPreset("custom", saved.eqGains);
-    else if (saved.eqPreset && EQ_PRESETS[saved.eqPreset]) applyEqPreset(saved.eqPreset);
+    if (typeof saved.eqBypassed === "boolean") eqBypassed = saved.eqBypassed;
+    if (saved.eqPreset === "custom" && Array.isArray(saved.eqGains) && saved.eqGains.length === 10) {
+      activePreset = "custom";
+      eqGains = saved.eqGains.map((v) => Math.max(-12, Math.min(12, Number(v) || 0)));
+    } else if (saved.eqPreset && MP9_EQ_PRESETS[saved.eqPreset]) {
+      activePreset = saved.eqPreset;
+      eqGains = [...MP9_EQ_PRESETS[saved.eqPreset]];
+    } else if (Array.isArray(saved.eqGains) && saved.eqGains.length === 10) {
+      activePreset = "custom";
+      eqGains = saved.eqGains.map((v) => Math.max(-12, Math.min(12, Number(v) || 0)));
+    }
     if (typeof saved.eqOpen === "boolean") { eqWing.classList.toggle("open", saved.eqOpen); tabEq.classList.toggle("active", saved.eqOpen); }
     if (typeof saved.plOpen === "boolean") { plWing.classList.toggle("open", saved.plOpen); tabPl.classList.toggle("active", saved.plOpen); }
     if (saved.rightTab === "playlist" || saved.rightTab === "spotify") setRightTab(saved.rightTab, false);
+    if (Array.isArray(saved.savedTracks) && saved.savedTracks.length) {
+      const convertFileSrc = window.__TAURI__?.core?.convertFileSrc;
+      if (convertFileSrc) {
+        saved.savedTracks.forEach((t) => {
+          if (t && typeof t.path === "string" && t.path) {
+            playlist.push({
+              id: t.id || ("file-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6)),
+              title: t.title || t.path.split(/[\\/]/).pop().replace(/\.[^/.]+$/, ""),
+              type: "file",
+              path: t.path,
+              url: convertFileSrc(t.path),
+              duration: Number(t.duration) || 0,
+            });
+          }
+        });
+      }
+    }
   }
-  if (currentSkin !== "xbox" && VIZ_MODES[vizIndex] === "Xbox Smoke") vizIndex = 0;
+  const mp9EqController = initMp9EqDeck({
+    initialGains: eqGains,
+    initialBypass: eqBypassed,
+    initialPreset: activePreset,
+    preampLabel: "PRE -2.8 dB",
+    onEqChange: ({ gains, bypassed, effectiveGains }) => {
+      eqGains = [...gains];
+      eqBypassed = bypassed;
+      activePreset = document.getElementById("mp9EqPreset").value;
+      if (audioCtx && eqNodes.length === effectiveGains.length) {
+        effectiveGains.forEach((db, idx) => {
+          eqNodes[idx].gain.setTargetAtTime(db, audioCtx.currentTime, 0.015);
+        });
+      }
+      saveState();
+    },
+  });
+  if (currentSkin === "xbox" && (!saved || typeof saved.vizIndex !== "number")) {
+    vizIndex = VIZ_MODES.indexOf("Xbox Smoke");
+  } else if (currentSkin !== "xbox" && currentSkin !== "lime" && VIZ_MODES[vizIndex] === "Xbox Smoke") {
+    vizIndex = 0;
+  }
   document.body.className = `skin-${currentSkin}` + (minimalBg ? " bg-minimal" : "");
   if (currentSkin !== "cyber") skinImage.src = SKINS[currentSkin].src;
   flashBadge(VIZ_MODES[vizIndex]);
+  mp9VolController = initMp9VolumeSlider({
+    initialVolume: Math.round(volume * 100),
+    initialMuted: isMuted,
+    onVolumeChange: ({ percent, muted, gain }) => {
+      volume = percent / 100;
+      isMuted = muted;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(muted ? 0 : gain, audioCtx.currentTime, 0.015);
+      }
+      updateVolIcon();
+      saveState();
+    },
+  });
   updateVolIcon();
   applyBgMode();
   updateRing(0);
