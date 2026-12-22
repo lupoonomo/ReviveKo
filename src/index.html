@@ -1666,7 +1666,6 @@
   }
   body.skin-classic9 .skin-img,
   body.skin-classic9 .ring-scrub-svg,
-  body.skin-classic9 #btnShuffle,
   body.skin-classic9 #btnRepeat,
   body.skin-classic9 #btnMute,
   body.skin-classic9 #btnEject,
@@ -1877,9 +1876,10 @@
     filter: brightness(0.94);
   }
 
-  /* Lower oval Previous / Next buttons */
+  /* Lower oval Previous / Next / Shuffle buttons */
   body.skin-classic9 #btnPrev,
-  body.skin-classic9 #btnNext {
+  body.skin-classic9 #btnNext,
+  body.skin-classic9 #btnShuffle {
     top: 75.6%;
     width: 7.4%;
     height: 5.8%;
@@ -1897,20 +1897,35 @@
     transition: transform 0.05s ease, filter 0.08s ease, box-shadow 0.08s ease;
   }
   body.skin-classic9 #btnPrev svg,
-  body.skin-classic9 #btnNext svg {
+  body.skin-classic9 #btnNext svg,
+  body.skin-classic9 #btnShuffle svg {
     width: 11px;
     height: 11px;
   }
   body.skin-classic9 #btnPrev { left: 41.2%; }
   body.skin-classic9 #btnNext { left: 50.4%; }
+  body.skin-classic9 #btnShuffle { left: 78.5%; width: 6.8%; }
   body.skin-classic9 #btnPrev:hover,
-  body.skin-classic9 #btnNext:hover {
+  body.skin-classic9 #btnNext:hover,
+  body.skin-classic9 #btnShuffle:hover {
     filter: brightness(1.07);
   }
   body.skin-classic9 #btnPrev:active,
-  body.skin-classic9 #btnNext:active {
+  body.skin-classic9 #btnNext:active,
+  body.skin-classic9 #btnShuffle:active {
     transform: translate(-50%, -50%) translateY(1px) scale(0.92);
     box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.48);
+  }
+  body.skin-classic9 #btnShuffle.active {
+    border-color: #2c3e32;
+    background:
+      radial-gradient(ellipse at 32% 24%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 58%),
+      linear-gradient(165deg, #c6d8c8 0%, #8fa996 52%, #5c7664 100%);
+    color: #121c14;
+    box-shadow:
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.85),
+      inset 0 -2px 3px rgba(24, 36, 28, 0.4),
+      0 0 8px rgba(111, 138, 120, 0.65);
   }
 
   /* Recessed pill-shaped volume control with chrome thumb knob */
@@ -1919,10 +1934,10 @@
     align-items: center;
     gap: 4px;
     position: absolute;
-    left: 66.8%;
+    left: 65.2%;
     top: 75.6%;
     transform: translate(-50%, -50%);
-    width: 19.6%;
+    width: 17.6%;
     height: 6.1%;
     padding: 0 7px 0 5px;
     z-index: 9;
@@ -3029,6 +3044,244 @@
     box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.48);
   }
 
+  /* Info / Tutorial Button (matches win-resize-btn across all skins) */
+  .win-info-btn {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(8,14,24,0.86) 100%);
+    color: #e2e8f0;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    opacity: 0.9;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.3);
+    transition: opacity 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease, transform 0.1s ease;
+  }
+  .win-info-btn svg {
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+  }
+  .win-info-btn:hover {
+    opacity: 1;
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+  .win-info-btn:active {
+    transform: scale(0.92);
+  }
+  body.skin-xbox .win-info-btn {
+    position: absolute;
+    pointer-events: auto;
+    transform: translate(-50%, -50%);
+    left: 70.6%;
+    top: 16.5%;
+    width: 22px;
+    height: 22px;
+    opacity: 0.88;
+    border: 1px solid rgba(140, 230, 25, 0.38);
+    background: linear-gradient(180deg, rgba(35, 58, 22, 0.9) 0%, rgba(10, 18, 8, 0.95) 100%);
+    color: #c0ff3b;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  body.skin-xbox .win-info-btn:hover {
+    opacity: 1;
+    border-color: #8ce619;
+    color: #ecf8e4;
+    box-shadow: 0 0 10px rgba(140, 230, 25, 0.55);
+  }
+  body.skin-xbox .win-info-btn:active {
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  body.skin-classic9 .win-info-btn {
+    position: absolute;
+    pointer-events: auto;
+    transform: translate(-50%, -50%);
+    left: 18.8%;
+    top: 17.5%;
+    width: 4.4%;
+    height: 5.6%;
+    opacity: 1;
+    border: 1.2px solid #313942;
+    background: radial-gradient(circle at 28% 24%, #ffffff 0%, #e4e9ee 28%, #b8c1ca 64%, #757f8a 100%);
+    color: #29333e;
+    box-shadow:
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
+      inset 0 -2px 3px rgba(30, 36, 44, 0.45),
+      0 0 0 2.5px rgba(64, 73, 82, 0.72),
+      0 0 0 3.5px rgba(255, 255, 255, 0.45);
+  }
+  body.skin-classic9 .win-info-btn svg {
+    width: 62%;
+    height: 62%;
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.85));
+  }
+  body.skin-classic9 .win-info-btn svg circle[r="10"] {
+    display: none;
+  }
+  body.skin-classic9 .win-info-btn:hover {
+    filter: brightness(1.07);
+    border-color: #313942;
+    color: #1d261e;
+  }
+  body.skin-classic9 .win-info-btn:active {
+    transform: translate(-50%, -50%) translateY(1px) scale(0.91);
+    box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.48);
+  }
+
+  /* ================== TUTORIAL / INFO MODAL ================== */
+  .info-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: transparent;
+    pointer-events: none;
+  }
+  .info-modal-backdrop.open {
+    display: flex;
+    animation: infoFadeIn 0.16s ease-out;
+  }
+  @keyframes infoFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .info-modal {
+    width: min(560px, 94vw);
+    max-height: min(540px, 86vh);
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px;
+    background: linear-gradient(180deg, var(--plate-top) 0%, var(--plate-mid) 12%, var(--plate-bot) 92%, #05070a 100%);
+    border: 2px solid var(--plate-rim);
+    box-shadow:
+      inset 0 2px 2px rgba(255, 255, 255, 0.45),
+      0 24px 56px rgba(0, 0, 0, 0.9),
+      0 0 28px var(--accent-soft);
+    color: #e2e8f0;
+    overflow: hidden;
+  }
+  .info-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(0, 0, 0, 0.28);
+  }
+  .info-modal-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: var(--led);
+    text-shadow: 0 0 8px var(--accent-glow);
+  }
+  .info-modal-title svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+  .info-modal-body {
+    padding: 14px 16px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) rgba(0, 0, 0, 0.35);
+  }
+  .info-modal-body::-webkit-scrollbar { width: 6px; }
+  .info-modal-body::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.35); border-radius: 999px; }
+  .info-modal-body::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 999px; }
+  .info-section-title {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--led);
+    margin-bottom: 7px;
+    opacity: 0.92;
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+    gap: 8px;
+  }
+  .info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.34);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .info-icon-box {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--led);
+    font-size: 10px;
+    font-weight: 800;
+  }
+  .info-icon-box svg {
+    width: 15px;
+    height: 15px;
+  }
+  .info-item-text {
+    min-width: 0;
+  }
+  .info-item-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 2px;
+  }
+  .info-item-desc {
+    font-size: 10.5px;
+    line-height: 1.38;
+    color: rgba(226, 232, 240, 0.8);
+  }
+  .info-tip-list {
+    margin: 0;
+    padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 11px;
+    line-height: 1.42;
+    color: rgba(226, 232, 240, 0.88);
+  }
+  .info-kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #fff;
+  }
+
   /* =========================================================
      MASKPLAYER 9 — 10-BAND MACHINED HARDWARE EQ DECK
      Reuses --mp9-accent, --mp9-accent-bright, --mp9-accent-dark,
@@ -3478,6 +3731,13 @@
     <!-- CENTER 3D SKIN MASK — ALL CONTROLS INTEGRATED ON THE BEZEL -->
     <section class="mask-stage" id="maskDropzone" title="Drag mask to move • Drop audio files to play">
       <div class="win-controls" aria-label="Window Controls">
+        <button class="win-info-btn" id="winInfoBtn" type="button" title="Player Guide & Controls" aria-label="Player Guide & Controls">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <circle cx="12" cy="8" r="0.8" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
         <button class="win-resize-btn" id="winResizeBtn" type="button" title="Drag to Resize" aria-label="Drag to Resize">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="10 2 14 2 14 6"/>
@@ -3895,6 +4155,115 @@
 
   <audio id="audioEl" crossorigin="anonymous" preload="metadata"></audio>
   <div class="toast" id="toast"></div>
+
+  <!-- TUTORIAL / INFO MODAL -->
+  <div class="info-modal-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="info-modal">
+      <div class="info-modal-head">
+        <div class="info-modal-title" id="infoModalTitle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <circle cx="12" cy="8" r="0.8" fill="currentColor" stroke="none"/>
+          </svg>
+          ReviveKo — Quick Guide
+        </div>
+        <button class="plate-close" id="infoCloseBtn" type="button" title="Close Guide">&times;</button>
+      </div>
+      <div class="info-modal-body">
+        <div>
+          <div class="info-section-title">Playback &amp; Bezel Controls</div>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-icon-box"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>
+              <div class="info-item-text">
+                <div class="info-item-name">Play / Pause</div>
+                <div class="info-item-desc">Starts or pauses audio playback. Also works with <span class="info-kbd">Space</span>.</div>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon-box"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></div>
+              <div class="info-item-text">
+                <div class="info-item-name">Stop</div>
+                <div class="info-item-desc">Stops playback and resets the track back to 00:00.</div>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon-box"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><rect x="5" y="4" width="2.5" height="16"/></svg></div>
+              <div class="info-item-text">
+                <div class="info-item-name">Previous / Next</div>
+                <div class="info-item-desc">Jumps to the previous or next track in your playlist.</div>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></div>
+              <div class="info-item-text">
+                <div class="info-item-name">Shuffle &amp; Repeat</div>
+                <div class="info-item-desc">Randomize track order or loop the current track / playlist.</div>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></div>
+              <div class="info-item-text">
+                <div class="info-item-name">Volume &amp; Mute</div>
+                <div class="info-item-desc">Click or hover to open the volume slider, or press <span class="info-kbd">M</span> to mute.</div>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><circle cx="12" cy="12" r="3"/><path d="M18 4l2 2-4 4"/></svg></div>
+              <div class="info-item-text">
+                <div class="info-item-name">Theme Switcher</div>
+                <div class="info-item-desc">Cycles between Cyber Core, Acid Head (Lime), Sector 07, Xbox, and Classic 9.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="info-section-title">Side Wings &amp; Features</div>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-icon-box">EQ</div>
+              <div class="info-item-text">
+                <div class="info-item-name">10-Band Equalizer (<span class="info-kbd">E</span>)</div>
+                <div class="info-item-desc">Left wing: adjust 10 frequency bands, pick presets, toggle power, or pan L/R balance.</div>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon-box">+</div>
+              <div class="info-item-text">
+                <div class="info-item-name">Playlist, Spotify &amp; Lyrics (<span class="info-kbd">P</span>)</div>
+                <div class="info-item-desc">Right wing: drop local audio files, sync visualizer to Spotify, or view live synced lyrics.</div>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="18" x2="6" y2="10"/><line x1="12" y1="18" x2="12" y2="5"/><line x1="18" y1="18" x2="18" y2="12"/></svg></div>
+              <div class="info-item-text">
+                <div class="info-item-name">Visualizer</div>
+                <div class="info-item-desc">Click the visualizer button or visor screen to cycle plasma &amp; spectrum modes.</div>
+              </div>
+            </div>
+            <div class="info-item">
+              <div class="info-icon-box"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="10 2 14 2 14 6"/><polyline points="6 14 2 14 2 10"/><line x1="14" y1="2" x2="9" y2="7"/><line x1="2" y1="14" x2="7" y2="9"/></svg></div>
+              <div class="info-item-text">
+                <div class="info-item-name">Move &amp; Resize</div>
+                <div class="info-item-desc">Drag anywhere on the player chassis to move the window; drag the resize button to scale.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="info-section-title">Quick Navigation Tips</div>
+          <ul class="info-tip-list">
+            <li>Drag and drop audio files directly onto the player or Playlist wing to queue and play them.</li>
+            <li>In the <strong>Lyrics</strong> tab, use <strong>- / +</strong> to fine-tune lyric sync timing if a track is slightly ahead or behind.</li>
+            <li>Press <span class="info-kbd">Esc</span> or click outside this window to close the guide.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
 
 <script>
 (() => {
@@ -6989,6 +7358,28 @@
     }
   }
 
+  /* ================== INFO / TUTORIAL MODAL ================== */
+  const infoModal = document.getElementById("infoModal");
+  const winInfoBtn = document.getElementById("winInfoBtn");
+  const infoCloseBtn = document.getElementById("infoCloseBtn");
+  if (winInfoBtn && infoModal) {
+    winInfoBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      infoModal.classList.add("open");
+    });
+    if (infoCloseBtn) {
+      infoCloseBtn.addEventListener("click", () => infoModal.classList.remove("open"));
+    }
+    infoModal.addEventListener("click", (e) => {
+      if (e.target === infoModal) infoModal.classList.remove("open");
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && infoModal.classList.contains("open")) {
+        infoModal.classList.remove("open");
+      }
+    });
+  }
+
   let lastLoopbackActive = null;
   function syncLoopbackState() {
     const active = Boolean(!document.hidden && spotifyMode && spotifyState.playing);
@@ -7344,7 +7735,7 @@
           }
         }
         const extraRects = [];
-        document.querySelectorAll(".wing.open .wing-chassis, .vol-pop.open, #winResizeBtn, .toast.show").forEach((el) => {
+        document.querySelectorAll(".wing.open .wing-chassis, .vol-pop.open, #winResizeBtn, .toast.show, #infoModal.open .info-modal").forEach((el) => {
           const r = el.getBoundingClientRect();
           if (r.width > 0 && r.height > 0) extraRects.push(padRect(r, 4));
         });
