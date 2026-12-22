@@ -2746,7 +2746,7 @@
   }
 
   /* ================== WEB AUDIO ENGINE (with Limiter) ================== */
-  let audioCtx = null, preampGain = null, limiterNode = null, masterGain = null, pannerNode = null, analyser = null;
+  let audioCtx = null, preampGain = null, limiterNode = null, masterGain = null, pannerNode = null, analyser = null, sideAnalyser = null;
   let eqNodes = [], mediaSrcConnected = false;
   let synthTimer = null, synthStep = 0, synthElapsed = 0, lastTick = 0;
   let freqData = new Uint8Array(128);
@@ -2783,6 +2783,9 @@
     analyser = audioCtx.createAnalyser();
     analyser.fftSize = 2048;
     analyser.smoothingTimeConstant = 0.65;
+    sideAnalyser = audioCtx.createAnalyser();
+    sideAnalyser.fftSize = 2048;
+    sideAnalyser.smoothingTimeConstant = 0.65;
     freqData = new Uint8Array(analyser.frequencyBinCount);
     waveData = new Uint8Array(analyser.fftSize);
 
@@ -2798,6 +2801,17 @@
     }
     masterGain.connect(analyser);
     analyser.connect(audioCtx.destination);
+
+    // Muted analysis-only stereo side-channel (L - R) branch (never connected to destination)
+    const sideSplitter = audioCtx.createChannelSplitter(2);
+    const sideInvertR = audioCtx.createGain();
+    sideInvertR.gain.value = -1;
+    const sideSum = audioCtx.createGain();
+    masterGain.connect(sideSplitter);
+    sideSplitter.connect(sideSum, 0);
+    sideSplitter.connect(sideInvertR, 1);
+    sideInvertR.connect(sideSum);
+    sideSum.connect(sideAnalyser);
 
     if (!mediaSrcConnected) {
       try {
@@ -3625,10 +3639,10 @@
     const mid = reactive ? (reactive.lowMid * 0.45 + reactive.highMid * 0.55) : midSum / 17;
     const high = reactive ? (reactive.presence * 0.45 + reactive.treble * 0.55) : highSum / 28;
 
-    // Keep sphere round even on wide visor skin (Acid Head)
+    // Keep sphere round across all visor aspect ratios
     const cw = vizCanvas.clientWidth || W;
     const ch = vizCanvas.clientHeight || H;
-    const aspectX = cw > ch ? (ch / cw) * (W / H) : 1;
+    const aspectX = (ch / cw) * (W / H);
     const baseR = Math.min(W, H) * 0.245 * (1 + bass * 0.18);
 
     // Outer atmospheric halo + soft Fresnel aura
@@ -3940,17 +3954,23 @@
       [2500, 6000],
       [6000, 16000],
     ];
-    const MIN_FLOORS = new Float32Array([0.08, 0.08, 0.07, 0.06, 0.05, 0.04]);
+    const MIN_FLOORS = new Float32Array([0.08, 0.08, 0.06, 0.05, 0.05, 0.04]);
     const ATTACKS = new Float32Array([0.38, 0.55, 0.36, 0.42, 0.52, 0.50]);
     const RELEASES = new Float32Array([0.10, 0.14, 0.11, 0.12, 0.15, 0.16]);
+    // Relative weights: Bass=1.0, High-Mid (500-2.5k)=0.30, Treble=0.85
+    const BAND_WEIGHTS = new Float32Array([1.0, 1.0, 0.72, 0.30, 0.58, 0.85]);
+    const BAND_POWERS = new Float32Array([1.0, 1.0, 1.25, 1.50, 1.30, 1.0]);
 
     const peaks = new Float32Array([0.14, 0.14, 0.12, 0.10, 0.08, 0.07]);
     const rawBands = new Float32Array(6);
     const smoothBands = new Float32Array(6);
     let prevBassRaw = 0;
+    let prevHighMidRaw = 0;
     let prevPresenceRaw = 0;
     let kickImpulse = 0;
     let snareImpulse = 0;
+    let midTransient = 0;
+    let monoBlend = 0;
     let smoothCentroid = 0.25;
     let idleT = 0;
 
@@ -3959,9 +3979,12 @@
     const binStart = new Int32Array(6);
     const binEnd = new Int32Array(6);
     const logBinMap = new Int32Array(64);
+    let vocalBinWeights = null;
 
     let localFreq = null;
     let localWave = null;
+    let sideFreq = null;
+    let sideWave = null;
 
     const out = {
       sub: 0,
@@ -3975,6 +3998,8 @@
       snareImpulse: 0,
       freqData: null,
       timeData: null,
+      sideTimeData: null,
+      sideMix: 0,
       active: false,
     };
 
@@ -3987,6 +4012,22 @@
         binStart[b] = Math.max(1, Math.min(maxBin, Math.floor(BAND_RANGES[b][0] / hzPerBin)));
         binEnd[b] = Math.max(binStart[b] + 1, Math.min(maxBin + 1, Math.ceil(BAND_RANGES[b][1] / hzPerBin)));
       }
+      // Smooth vocal de-emphasis curve across 350 Hz - 3.2 kHz
+      const binCount = fftSize >> 1;
+      if (!vocalBinWeights || vocalBinWeights.length !== binCount) {
+        vocalBinWeights = new Float32Array(binCount);
+      }
+      for (let i = 0; i < binCount; i++) {
+        const hz = i * hzPerBin;
+        if (hz >= 350 && hz <= 3200) {
+          // Cosine notch centered in the vocal formant band (~0.32x at core, 1.0x at edges)
+          const u = (hz - 350) / (3200 - 350);
+          const notch = 0.5 - 0.5 * Math.cos(u * Math.PI * 2);
+          vocalBinWeights[i] = 1.0 - 0.68 * notch;
+        } else {
+          vocalBinWeights[i] = 1.0;
+        }
+      }
       // Logarithmic 64-bin map from 25 Hz to 16 kHz for shared visualizers
       for (let i = 0; i < 64; i++) {
         const hz = 25 * Math.pow(16000 / 25, i / 63);
@@ -3994,15 +4035,18 @@
       }
     }
 
-    function update(analyserNode, playing, extFreq = null, extWave = null) {
+    function update(analyserNode, playing, extFreq = null, extWave = null, sideAnalyserNode = null) {
       const hasExt = Boolean(extFreq && playing);
       const hasAnalyser = Boolean(analyserNode && playing);
+      const hasSide = Boolean(hasAnalyser && sideAnalyserNode);
       out.active = hasExt || hasAnalyser;
 
       if (hasExt) {
         out.freqData = extFreq;
         out.timeData = extWave;
-        // Map 64-bin external loopback FFT proportionally
+        out.sideTimeData = null;
+        out.sideMix = 0;
+        // Map 64-bin external loopback FFT proportionally with vocal de-emphasis
         const ranges64 = [[0, 3], [3, 8], [8, 18], [18, 34], [34, 48], [48, 64]];
         let weightedSum = 0, magSum = 0;
         for (let b = 0; b < 6; b++) {
@@ -4012,7 +4056,8 @@
           rawBands[b] = sum / ((e - s) * 255);
         }
         for (let i = 0; i < 64; i++) {
-          const m = extFreq[i];
+          const vw = (i >= 18 && i < 40) ? 0.38 : 1.0;
+          const m = Math.round(extFreq[i] * vw);
           vizBins[i] = m;
           weightedSum += i * m;
           magSum += m;
@@ -4034,21 +4079,79 @@
         out.freqData = localFreq;
         out.timeData = localWave;
 
-        for (let b = 0; b < 6; b++) {
+        let sideReady = false;
+        if (hasSide) {
+          if (!sideFreq || sideFreq.length !== sideAnalyserNode.frequencyBinCount) {
+            sideFreq = new Uint8Array(sideAnalyserNode.frequencyBinCount);
+            sideWave = new Uint8Array(sideAnalyserNode.fftSize);
+          }
+          sideAnalyserNode.getByteFrequencyData(sideFreq);
+          sideAnalyserNode.getByteTimeDomainData(sideWave);
+          out.sideTimeData = sideWave;
+          sideReady = true;
+
+          // Measure total sideAnalyser energy (160 Hz - 16 kHz) for mono track safety fallback
+          let sideEnergySum = 0;
+          const sStart = binStart[2], sEnd = binEnd[5];
+          for (let i = sStart; i < sEnd; i++) sideEnergySum += sideFreq[i];
+          const sideEnergy = sideEnergySum / (Math.max(1, sEnd - sStart) * 255);
+
+          // Slow attack into mono fallback (avoids triggering on brief vocal-only verses), fast release on stereo
+          const targetMono = sideEnergy < 0.014 ? 1 : (sideEnergy > 0.030 ? 0 : monoBlend);
+          const blendRate = targetMono > monoBlend ? 0.03 : 0.25;
+          monoBlend += (targetMono - monoBlend) * blendRate;
+        } else {
+          out.sideTimeData = null;
+          monoBlend = 1;
+        }
+
+        const sideMix = sideReady ? (1 - monoBlend) : 0;
+        out.sideMix = sideMix;
+
+        // Sub-Bass (0) & Bass (1) always from mainAnalyser (center-panned kick & sub)
+        for (let b = 0; b < 2; b++) {
           let sum = 0;
           const s = binStart[b], e = binEnd[b];
           for (let i = s; i < e; i++) sum += localFreq[i];
           rawBands[b] = sum / ((e - s) * 255);
         }
-        for (let i = 0; i < 64; i++) {
-          vizBins[i] = localFreq[logBinMap[i]];
+
+        // Low-Mids (2), High-Mids (3), Presence (4), Treble (5) primarily from sideAnalyser + mono fallback
+        for (let b = 2; b < 6; b++) {
+          let mainSum = 0, sideSum = 0;
+          const s = binStart[b], e = binEnd[b];
+          for (let i = s; i < e; i++) {
+            const w = vocalBinWeights ? vocalBinWeights[i] : 1.0;
+            mainSum += localFreq[i] * w;
+            if (sideReady) sideSum += sideFreq[i] * (0.5 + 0.5 * w);
+          }
+          const denom = (e - s) * 255;
+          const mainVal = mainSum / denom;
+          const sideVal = sideReady ? (sideSum / denom) : mainVal;
+          rawBands[b] = sideVal * sideMix + mainVal * (1 - sideMix);
         }
 
-        // Spectral centroid across 20 Hz - 16 kHz
+        for (let i = 0; i < 64; i++) {
+          const bin = logBinMap[i];
+          const w = vocalBinWeights ? vocalBinWeights[bin] : 1.0;
+          const mainV = localFreq[bin] * w;
+          if (i >= 18 && sideReady) {
+            const sideV = sideFreq[bin] * (0.5 + 0.5 * w);
+            vizBins[i] = Math.round(sideV * sideMix + mainV * (1 - sideMix));
+          } else {
+            vizBins[i] = Math.round(mainV);
+          }
+        }
+
+        // Spectral centroid across 20 Hz - 16 kHz (using vocal-de-emphasized spectrum)
         let weightedSum = 0, magSum = 0;
         const cStart = binStart[0], cEnd = binEnd[5];
         for (let i = cStart; i < cEnd; i++) {
-          const m = localFreq[i];
+          const useSide = sideReady && i >= binStart[2];
+          const w = vocalBinWeights ? vocalBinWeights[i] : 1.0;
+          const m = useSide
+            ? (sideFreq[i] * sideMix + localFreq[i] * w * (1 - sideMix))
+            : (localFreq[i] * w);
           weightedSum += i * m;
           magSum += m;
         }
@@ -4066,22 +4169,25 @@
         smoothCentroid += (0.22 - smoothCentroid) * 0.08;
         out.freqData = null;
         out.timeData = null;
+        out.sideTimeData = null;
+        out.sideMix = 0;
         for (let i = 0; i < 64; i++) {
           const w = Math.sin(idleT * 1.4 + i * 0.22) * 0.5 + 0.5;
           vizBins[i] = Math.max(4, Math.floor(26 * w * Math.exp(-i / 36)));
         }
       }
 
-      // Adaptive Auto-Gain (AGC) + Asymmetric Attack/Release Smoothing
+      // Adaptive Auto-Gain (AGC) + Vocal Suppression Curve + Asymmetric Attack/Release Smoothing
       for (let b = 0; b < 6; b++) {
         const raw = rawBands[b];
         peaks[b] = Math.max(MIN_FLOORS[b], peaks[b] * 0.994, raw);
         const norm = Math.min(1, raw / peaks[b]);
-        const coeff = norm > smoothBands[b] ? ATTACKS[b] : RELEASES[b];
-        smoothBands[b] += (norm - smoothBands[b]) * coeff;
+        const shaped = Math.pow(norm, BAND_POWERS[b]) * BAND_WEIGHTS[b];
+        const coeff = shaped > smoothBands[b] ? ATTACKS[b] : RELEASES[b];
+        smoothBands[b] += (shaped - smoothBands[b]) * coeff;
       }
 
-      // Spectral Flux Onset Detection (rolling 40-frame history)
+      // Spectral Flux Onset Detection (rolling 40-frame history) + Mid-Band Transient Bias
       if (out.active) {
         let kickSum = 0, snareSum = 0;
         for (let i = 0; i < HIST_LEN; i++) {
@@ -4099,26 +4205,34 @@
         }
 
         const snareFlux = rawBands[4] - snareAvg;
-        if (snareFlux > 0.035 && rawBands[4] > prevPresenceRaw) {
-          snareImpulse = Math.min(1, Math.max(snareImpulse, snareFlux * 6.0));
+        if (snareFlux > 0.032 && rawBands[4] > prevPresenceRaw) {
+          snareImpulse = Math.min(1, Math.max(snareImpulse, snareFlux * 6.2));
         } else {
           snareImpulse *= 0.80;
         }
+
+        // Positive frame-to-frame spectral flux for mid-band transient bias
+        const highMidDelta = Math.max(0, rawBands[3] - prevHighMidRaw);
+        const midFluxNorm = Math.min(1, (highMidDelta / Math.max(0.06, peaks[3])) * 2.4);
+        midTransient = Math.max(midTransient * 0.78, midFluxNorm);
 
         kickHistory[histIdx] = rawBands[1];
         snareHistory[histIdx] = rawBands[4];
         histIdx = (histIdx + 1) % HIST_LEN;
         prevBassRaw = rawBands[1];
+        prevHighMidRaw = rawBands[3];
         prevPresenceRaw = rawBands[4];
       } else {
         kickImpulse *= 0.85;
         snareImpulse *= 0.85;
+        midTransient *= 0.82;
       }
 
       out.sub = smoothBands[0];
       out.bass = smoothBands[1];
       out.lowMid = smoothBands[2];
-      out.highMid = smoothBands[3];
+      // Transient-over-sustain bias: 30% sustained level + 70% positive spectral flux
+      out.highMid = Math.min(1, smoothBands[3] * 0.30 + midTransient * 0.70);
       out.presence = smoothBands[4];
       out.treble = smoothBands[5];
       out.centroid = smoothCentroid;
@@ -4241,18 +4355,20 @@
       const kick = audioState ? audioState.kickImpulse : 0;
       const snare = audioState ? audioState.snareImpulse : 0;
       const timeData = audioState ? audioState.timeData : null;
+      const sideTimeData = audioState ? audioState.sideTimeData : null;
+      const sideMix = audioState ? audioState.sideMix : 0;
 
       // Spectral Centroid color temperature (0 = abyssal emerald, 1 = electric acid-lime)
       const cR = Math.round(18 + centroid * 115);
       const cG = Math.round(185 + centroid * 70);
       const cB = Math.round(35 + centroid * 25);
 
-      t += 0.015 + highMid * 0.028 + lowMid * 0.012;
+      t += 0.015 + highMid * 0.022 + lowMid * 0.014 + treble * 0.012;
 
       // Sub-Bass (20-60 Hz): outer visor rim glow
       if (visorStageEl) {
-        const rimAlpha = (0.14 + sub * 0.28).toFixed(2);
-        const rimBlur = (12 + sub * 18).toFixed(1);
+        const rimAlpha = Math.min(0.42, 0.14 + sub * 0.24 + kick * 0.08).toFixed(2);
+        const rimBlur = (12 + sub * 18 + kick * 6).toFixed(1);
         visorStageEl.style.boxShadow = `inset 0 0 ${rimBlur}px rgba(80, 255, 25, ${rimAlpha})`;
       }
 
@@ -4263,44 +4379,46 @@
         kickCooldown = 8;
       }
       if (snareCooldown > 0) snareCooldown--;
-      if (snare > 0.42 && snareCooldown === 0) {
+      if (snare > 0.40 && snareCooldown === 0) {
         spawnSnareFlares(snare);
         snareCooldown = 6;
       }
 
-      // 1. Feedback Swirl Pass (lowMid controls viscosity, kick punches zoom 1.015 -> 1.055, highMid drives rotation)
+      // 1. Feedback Swirl Pass (lowMid controls viscosity, kick punches zoom 1.015 -> 1.055, highMid+treble drive rotation)
       fbCtx.save();
       fbCtx.globalCompositeOperation = "source-over";
-      const clearAlpha = 0.36 - lowMid * 0.11;
+      const clearAlpha = Math.max(0.24, 0.37 - lowMid * 0.10);
       fbCtx.fillStyle = `rgba(0, 4, 0, ${clearAlpha.toFixed(3)})`;
       fbCtx.fillRect(0, 0, w, h);
 
       fbCtx.translate(cx, cy);
-      const zoom = 1.015 + kick * 0.040;
-      const twist = 0.008 + highMid * 0.024;
+      const zoom = 1.015 + kick * 0.042;
+      const twist = 0.008 + highMid * 0.018 + lowMid * 0.008;
       fbCtx.rotate(twist);
       fbCtx.scale(zoom, zoom);
-      fbCtx.globalAlpha = 0.71 + lowMid * 0.06;
+      fbCtx.globalAlpha = Math.min(0.76, 0.70 + lowMid * 0.06);
       fbCtx.drawImage(canvas, -cx, -cy);
       fbCtx.restore();
 
-      // 2. Additive Volumetric Layers (clamped to prevent whiteout)
+      // 2. Additive Volumetric Layers (clamped to prevent whiteout during choruses)
       fbCtx.save();
       fbCtx.globalCompositeOperation = "lighter";
 
-      // Low-Mids (160-500 Hz): Volumetric plasma lobe radius & swirling tendrils
+      // Stereo Instrument Body (sideAnalyser low-mids & upper-mids): Volumetric plasma lobe radius & swirling tendrils
       const lobeCount = 4;
+      const lobeAlpha0 = Math.min(0.23, 0.10 + lowMid * 0.12);
+      const lobeAlpha1 = Math.min(0.21, 0.10 + lowMid * 0.10);
       for (let i = 0; i < lobeCount; i++) {
         const a = t * (0.85 + i * 0.22) + (i * Math.PI * 2) / lobeCount;
         const orbit = baseR * (0.25 + 0.16 * Math.sin(t * 0.8 + i) + lowMid * 0.22);
         const lx = cx + Math.cos(a) * orbit * 1.15;
         const ly = cy + Math.sin(a * 1.15) * orbit * 0.72;
-        const lr = baseR * (0.30 + lowMid * 0.34 + (i % 2) * 0.08);
+        const lr = baseR * (0.28 + lowMid * 0.30 + highMid * 0.08 + (i % 2) * 0.07);
 
         const grad = fbCtx.createRadialGradient(lx, ly, lr * 0.04, lx, ly, lr);
-        grad.addColorStop(0, `rgba(${cR}, ${cG}, ${cB}, ${0.12 + lowMid * 0.14})`);
-        grad.addColorStop(0.35, `rgba(24, ${Math.round(160 + centroid * 65)}, 10, ${0.13 + lowMid * 0.13})`);
-        grad.addColorStop(0.72, "rgba(3, 62, 2, 0.07)");
+        grad.addColorStop(0, `rgba(${cR}, ${cG}, ${cB}, ${lobeAlpha0.toFixed(3)})`);
+        grad.addColorStop(0.35, `rgba(24, ${Math.round(160 + centroid * 65)}, 10, ${lobeAlpha1.toFixed(3)})`);
+        grad.addColorStop(0.72, "rgba(3, 62, 2, 0.06)");
         grad.addColorStop(1, "rgba(0, 0, 0, 0)");
 
         fbCtx.fillStyle = grad;
@@ -4309,34 +4427,44 @@
         fbCtx.fill();
       }
 
-      // High-Mids / Vocals (500 Hz - 2.5 kHz) + Snare micro-distortion: Waveform Plasma Ribbon
+      // Decoupled Waveform Plasma Ribbon: Low-end groove + side-channel instrumentation + snare micro-distortion
+      const ribbonDrive = Math.min(1, bass * 0.42 + lowMid * 0.28 + highMid * 0.40 + kick * 0.28);
       fbCtx.beginPath();
       const segments = 56;
       for (let i = 0; i <= segments; i++) {
         const u = i / segments;
         const x = w * 0.08 + u * w * 0.84;
         const env = Math.sin(u * Math.PI);
-        let sample = Math.sin(u * 10 + t * 3.0) * 0.14;
-        if (timeData && playing) {
-          const idx = Math.floor(u * (timeData.length - 1));
-          sample = (timeData[idx] - 128) / 128;
+        const groove = Math.sin(u * 6.5 + t * 3.6) * (0.12 + bass * 0.30 + kick * 0.24)
+          + Math.sin(u * 13.0 - t * 2.2) * (sub * 0.14);
+        let instrWave = 0;
+        if (playing) {
+          if (sideTimeData && sideMix > 0.15) {
+            const idx = Math.floor(u * (sideTimeData.length - 1));
+            instrWave = ((sideTimeData[idx] - 128) / 128) * sideMix;
+          } else if (timeData) {
+            const idx = Math.floor(u * (timeData.length - 1));
+            instrWave = ((timeData[idx] - 128) / 128) * 0.24;
+          }
         }
-        const snareKick = snare > 0.12 ? (Math.random() - 0.5) * snare * 0.28 : 0;
-        const y = cy + (sample * (0.55 + highMid * 0.95) + snareKick) * env * (h * 0.34);
+        const sample = groove * 0.55 + instrWave * 0.65;
+        const snareKick = snare > 0.12 ? (Math.random() - 0.5) * snare * 0.26 : 0;
+        const y = cy + (sample * (0.42 + ribbonDrive * 0.68) + snareKick) * env * (h * 0.30);
         if (i === 0) fbCtx.moveTo(x, y);
         else fbCtx.lineTo(x, y);
       }
-      fbCtx.strokeStyle = `rgba(${Math.min(180, cR + 40)}, 255, ${cB + 15}, ${0.30 + highMid * 0.38})`;
-      fbCtx.lineWidth = 1.4 + highMid * 2.1;
+      const ribbonAlpha = Math.min(0.60, 0.26 + ribbonDrive * 0.32);
+      fbCtx.strokeStyle = `rgba(${Math.min(175, cR + 38)}, 255, ${cB + 15}, ${ribbonAlpha.toFixed(3)})`;
+      fbCtx.lineWidth = Math.min(3.2, 1.3 + ribbonDrive * 1.8);
       fbCtx.shadowColor = "#4cff00";
-      fbCtx.shadowBlur = 7 + highMid * 7;
+      fbCtx.shadowBlur = Math.min(12, 6 + ribbonDrive * 6);
       fbCtx.stroke();
 
-      // Kick / Bass Nucleus (intensifies on kickImpulse)
+      // Kick / Bass Nucleus (primary driver: intensifies on kickImpulse)
       const coreR = baseR * (0.22 + bass * 0.16 + kick * 0.18);
       const coreGrad = fbCtx.createRadialGradient(cx, cy, 1, cx, cy, coreR);
-      coreGrad.addColorStop(0, `rgba(${Math.min(200, cR + 60)}, 255, ${cB + 35}, ${0.15 + kick * 0.26})`);
-      coreGrad.addColorStop(0.42, `rgba(45, 200, 12, ${0.12 + bass * 0.14})`);
+      coreGrad.addColorStop(0, `rgba(${Math.min(195, cR + 55)}, 255, ${cB + 35}, ${Math.min(0.36, 0.14 + kick * 0.24).toFixed(3)})`);
+      coreGrad.addColorStop(0.42, `rgba(45, 200, 12, ${Math.min(0.24, 0.11 + bass * 0.13).toFixed(3)})`);
       coreGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
       fbCtx.fillStyle = coreGrad;
       fbCtx.beginPath();
@@ -4344,8 +4472,8 @@
       fbCtx.fill();
 
       // Treble / Hi-Hats (6-16 kHz): Perimeter bio-electric lightning arcs
-      if (treble > 0.30 && Math.random() < treble * 0.85) {
-        drawElectricArc(fbCtx, cx, cy, baseR * 0.92, treble, centroid);
+      if (treble > 0.28 && Math.random() < Math.min(0.88, treble * 0.92)) {
+        drawElectricArc(fbCtx, cx, cy, baseR * 0.92, Math.min(0.9, treble), centroid);
       }
 
       fbCtx.restore();
@@ -4425,6 +4553,13 @@
     vizRafId = null;
     if (document.hidden) return;
 
+    const cw = vizCanvas.clientWidth;
+    const ch = vizCanvas.clientHeight;
+    if (cw > 0 && ch > 0 && (vizCanvas.width !== cw || vizCanvas.height !== ch)) {
+      vizCanvas.width = cw;
+      vizCanvas.height = ch;
+    }
+
     const W = vizCanvas.width, H = vizCanvas.height, cx = W / 2, cy = H / 2;
     const pal = SKINS[currentSkin];
     const mode = VIZ_MODES[vizIndex];
@@ -4443,7 +4578,8 @@
       spActive ? null : (isPlaying ? analyser : null),
       spActive || isPlaying,
       spActive ? extFreqData : null,
-      spActive ? extWaveData : null
+      spActive ? extWaveData : null,
+      spActive ? null : (isPlaying ? sideAnalyser : null)
     );
 
     if (reactive.timeData) {
