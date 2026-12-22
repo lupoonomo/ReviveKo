@@ -2,6 +2,8 @@
 
 A lightweight, skinned desktop media player built with **Tauri v2** (low RAM usage, native Windows WebView2, and update-ready).
 
+![ReviveKo Preview](assets/preview.jpg)
+
 ## Download
 
 - **[Latest Release (Installer & Portable .exe)](https://github.com/lupoonomo/ReviveKo/releases/latest)**
