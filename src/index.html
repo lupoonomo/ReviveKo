@@ -6589,6 +6589,9 @@
       else if (i >= 22 && i < 50) highSum += v;
     }
     const bass = reactive ? Math.min(1, reactive.bass * 0.75 + reactive.kickImpulse * 0.35) : (ncsSmoothFreq[1] + ncsSmoothFreq[2] + ncsSmoothFreq[3] + ncsSmoothFreq[4]) * 0.25;
+    const kick = reactive ? reactive.kickImpulse : 0;
+    const snare = reactive ? reactive.snareImpulse : 0;
+    const beatPulse = Math.min(1, kick * 0.9 + snare * 0.35);
     const mid = reactive ? (reactive.lowMid * 0.45 + reactive.highMid * 0.55) : midSum / 17;
     const high = reactive ? (reactive.presence * 0.45 + reactive.treble * 0.55) : highSum / 28;
 
@@ -6596,14 +6599,14 @@
     const cw = vizCanvas.clientWidth || W;
     const ch = vizCanvas.clientHeight || H;
     const aspectX = (ch / cw) * (W / H);
-    const baseR = Math.min(W, H) * 0.245 * (1 + bass * 0.18);
+    const baseR = Math.min(W, H) * 0.245 * (1 + beatPulse * 0.24);
 
     // Outer atmospheric halo + soft Fresnel aura
     const haloR = baseR * 1.48;
     const halo = ctx.createRadialGradient(cx, cy, baseR * 0.58, cx, cy, haloR);
     halo.addColorStop(0, "rgba(0,0,0,0)");
     halo.addColorStop(0.56, pal.secondary + "26");
-    halo.addColorStop(0.75, pal.primary + (bass > 0.35 ? "55" : "3d"));
+    halo.addColorStop(0.75, pal.primary + (beatPulse > 0.28 ? "55" : "3d"));
     halo.addColorStop(0.86, pal.hot + "22");
     halo.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = halo;
@@ -6632,7 +6635,7 @@
       const w3 = Math.cos((nx - nz) * 6.2 + t * 2.2);
       const binVal = ncsSmoothFreq[ncsBin[i]];
 
-      let disp = bass * 0.14 + binVal * (0.28 + 0.24 * w1) + mid * 0.22 * w2 + high * 0.12 * w3;
+      let disp = beatPulse * 0.16 + binVal * (0.28 + 0.24 * w1) + mid * 0.22 * w2 + high * 0.12 * w3;
       if (disp < -0.14) disp = -0.14;
       else if (disp > 0.62) disp = 0.62;
 
@@ -6696,7 +6699,7 @@
     // Pass 3: Additive bloom on outer rim & peak ridges
     ctx.globalCompositeOperation = "lighter";
     ctx.fillStyle = "#ffffff";
-    ctx.globalAlpha = 0.8 + bass * 0.2;
+    ctx.globalAlpha = 0.8 + beatPulse * 0.2;
     for (let k = 0; k < c3; k++) {
       const i = ncsB3[k];
       ctx.fillRect(ncsSx[i] - 0.98, ncsSy[i] - 0.98, 1.95, 1.95);
