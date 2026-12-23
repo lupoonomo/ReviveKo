@@ -4192,6 +4192,7 @@
 
     .info-modal-backdrop.open {
       display: flex;
+      pointer-events: auto;
       animation: infoFadeIn 0.16s ease-out;
     }
 
@@ -5323,129 +5324,6 @@
         <button class="plate-close" id="infoCloseBtn" type="button" title="Close Guide">&times;</button>
       </div>
       <div class="info-modal-body">
-        <div>
-          <div class="info-section-title">Playback &amp; Bezel Controls</div>
-          <div class="info-grid">
-            <div class="info-item">
-              <div class="info-icon-box"><svg viewBox="0 0 24 24" fill="currentColor">
-                  <polygon points="6 4 20 12 6 20 6 4" />
-                </svg></div>
-              <div class="info-item-text">
-                <div class="info-item-name">Play / Pause</div>
-                <div class="info-item-desc">Starts or pauses audio playback. Also works with <span
-                    class="info-kbd">Space</span>.</div>
-              </div>
-            </div>
-            <div class="info-item">
-              <div class="info-icon-box"><svg viewBox="0 0 24 24" fill="currentColor">
-                  <rect x="6" y="6" width="12" height="12" rx="1.5" />
-                </svg></div>
-              <div class="info-item-text">
-                <div class="info-item-name">Stop</div>
-                <div class="info-item-desc">Stops playback and resets the track back to 00:00.</div>
-              </div>
-            </div>
-            <div class="info-item">
-              <div class="info-icon-box"><svg viewBox="0 0 24 24" fill="currentColor">
-                  <polygon points="19 20 9 12 19 4 19 20" />
-                  <rect x="5" y="4" width="2.5" height="16" />
-                </svg></div>
-              <div class="info-item-text">
-                <div class="info-item-name">Previous / Next</div>
-                <div class="info-item-desc">Jumps to the previous or next track in your playlist.</div>
-              </div>
-            </div>
-            <div class="info-item">
-              <div class="info-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="16 3 21 3 21 8" />
-                  <line x1="4" y1="20" x2="21" y2="3" />
-                  <polyline points="21 16 21 21 16 21" />
-                  <line x1="15" y1="15" x2="21" y2="21" />
-                  <line x1="4" y1="4" x2="9" y2="9" />
-                </svg></div>
-              <div class="info-item-text">
-                <div class="info-item-name">Shuffle &amp; Repeat</div>
-                <div class="info-item-desc">Randomize track order or loop the current track / playlist.</div>
-              </div>
-            </div>
-            <div class="info-item">
-              <div class="info-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                </svg></div>
-              <div class="info-item-text">
-                <div class="info-item-name">Volume &amp; Mute</div>
-                <div class="info-item-desc">Click or hover to open the volume slider, or press <span
-                    class="info-kbd">M</span> to mute.</div>
-              </div>
-            </div>
-            <div class="info-item">
-              <div class="info-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 2a10 10 0 1 0 10 10" />
-                  <circle cx="12" cy="12" r="3" />
-                  <path d="M18 4l2 2-4 4" />
-                </svg></div>
-              <div class="info-item-text">
-                <div class="info-item-name">Theme Switcher</div>
-                <div class="info-item-desc">Cycles between Cyber Core, Acid Head (Lime), Sector 07, Xbox, and Classic 9.
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="info-section-title">Side Wings &amp; Features</div>
-          <div class="info-grid">
-            <div class="info-item">
-              <div class="info-icon-box">EQ</div>
-              <div class="info-item-text">
-                <div class="info-item-name">10-Band Equalizer (<span class="info-kbd">E</span>)</div>
-                <div class="info-item-desc">Left wing: adjust 10 frequency bands, pick presets, toggle power, or pan L/R
-                  balance.</div>
-              </div>
-            </div>
-            <div class="info-item">
-              <div class="info-icon-box">+</div>
-              <div class="info-item-text">
-                <div class="info-item-name">Playlist, Spotify &amp; Lyrics (<span class="info-kbd">P</span>)</div>
-                <div class="info-item-desc">Right wing: drop local audio files, sync visualizer to Spotify, or view live
-                  synced lyrics.</div>
-              </div>
-            </div>
-            <div class="info-item">
-              <div class="info-icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round">
-                  <line x1="6" y1="18" x2="6" y2="10" />
-                  <line x1="12" y1="18" x2="12" y2="5" />
-                  <line x1="18" y1="18" x2="18" y2="12" />
-                </svg></div>
-              <div class="info-item-text">
-                <div class="info-item-name">Visualizer</div>
-                <div class="info-item-desc">Click the visualizer button or visor screen to cycle plasma &amp; spectrum
-                  modes.</div>
-              </div>
-            </div>
-            <div class="info-item">
-              <div class="info-icon-box"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="10 2 14 2 14 6" />
-                  <polyline points="6 14 2 14 2 10" />
-                  <line x1="14" y1="2" x2="9" y2="7" />
-                  <line x1="2" y1="14" x2="7" y2="9" />
-                </svg></div>
-              <div class="info-item-text">
-                <div class="info-item-name">Move &amp; Resize</div>
-                <div class="info-item-desc">Drag anywhere on the player chassis to move the window; drag the resize
-                  button to scale.</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <div>
           <div class="info-section-title">Quick Navigation Tips</div>
           <ul class="info-tip-list">
@@ -8562,7 +8440,7 @@
   if (winInfoBtn && infoModal) {
     winInfoBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      infoModal.classList.add("open");
+      infoModal.classList.toggle("open");
     });
     if (infoCloseBtn) {
       infoCloseBtn.addEventListener("click", () => infoModal.classList.remove("open"));
