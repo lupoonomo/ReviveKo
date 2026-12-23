@@ -6397,11 +6397,12 @@
   }
   function scheduleViz(immediate = false) {
     if (document.hidden) return;
-    if (isPlaying) {
+    const vizPlaying = isPlaying || (spotifyMode && spotifyState.playing);
+    if (vizPlaying) {
       if (vizIdleTimer !== null) { clearTimeout(vizIdleTimer); vizIdleTimer = null; }
       if (vizRafId === null) vizRafId = requestAnimationFrame(renderViz);
     } else if (vizRafId === null && vizIdleTimer === null) {
-      const idleDelay = immediate ? 0 : (VIZ_MODES[vizIndex] === "Xbox Smoke" || VIZ_MODES[vizIndex] === "Horizon" ? 16 : 160);
+      const idleDelay = immediate ? 0 : 120;
       vizIdleTimer = setTimeout(() => {
         vizIdleTimer = null;
         if (!document.hidden && vizRafId === null) vizRafId = requestAnimationFrame(renderViz);
@@ -6992,23 +6993,14 @@
         const rawCent = magSum > 20 ? Math.min(1, ((weightedSum / magSum) - cStart) / Math.max(1, (cEnd - cStart) * 0.42)) : 0.25;
         smoothCentroid += (rawCent - smoothCentroid) * 0.14;
       } else {
-        // Smooth idle breathing fallback when paused or unloaded
-        idleT += 0.022;
-        rawBands[0] = 0.08 + 0.04 * Math.sin(idleT * 0.85);
-        rawBands[1] = 0.07 + 0.04 * Math.sin(idleT * 1.15);
-        rawBands[2] = 0.08 + 0.04 * Math.cos(idleT * 0.95);
-        rawBands[3] = 0.07 + 0.03 * Math.sin(idleT * 1.35);
-        rawBands[4] = 0.04 + 0.02 * Math.cos(idleT * 1.5);
-        rawBands[5] = 0.03 + 0.02 * Math.sin(idleT * 1.8);
-        smoothCentroid += (0.22 - smoothCentroid) * 0.08;
+        // Stay completely still when paused or unloaded
+        rawBands.fill(0);
+        smoothCentroid += (0 - smoothCentroid) * 0.12;
         out.freqData = null;
         out.timeData = null;
         out.sideTimeData = null;
         out.sideMix = 0;
-        for (let i = 0; i < 64; i++) {
-          const w = Math.sin(idleT * 1.4 + i * 0.22) * 0.5 + 0.5;
-          vizBins[i] = Math.max(4, Math.floor(26 * w * Math.exp(-i / 36)));
-        }
+        vizBins.fill(0);
       }
 
       // Adaptive Auto-Gain (AGC) + Vocal Suppression Curve + Asymmetric Attack/Release Smoothing
@@ -7197,7 +7189,9 @@
       const cG = Math.round(185 + centroid * 70);
       const cB = Math.round(35 + centroid * 25);
 
-      t += 0.015 + highMid * 0.022 + lowMid * 0.014 + treble * 0.012;
+      if (playing) {
+        t += 0.015 + highMid * 0.022 + lowMid * 0.014 + treble * 0.012;
+      }
 
       // Sub-Bass (20-60 Hz): outer visor rim glow
       if (visorStageEl) {
@@ -7226,10 +7220,12 @@
       fbCtx.fillRect(0, 0, w, h);
 
       fbCtx.translate(cx, cy);
-      const zoom = 1.015 + kick * 0.042;
-      const twist = 0.008 + highMid * 0.018 + lowMid * 0.008;
-      fbCtx.rotate(twist);
-      fbCtx.scale(zoom, zoom);
+      if (playing) {
+        const zoom = 1.015 + kick * 0.042;
+        const twist = 0.008 + highMid * 0.018 + lowMid * 0.008;
+        fbCtx.rotate(twist);
+        fbCtx.scale(zoom, zoom);
+      }
       fbCtx.globalAlpha = Math.min(0.76, 0.70 + lowMid * 0.06);
       fbCtx.drawImage(canvas, -cx, -cy);
       fbCtx.restore();
@@ -7366,7 +7362,9 @@
       }
 
       for (const s of spores) {
-        s.angle += s.speed * (1 + highMid * 2.2 + treble * 3.8);
+        if (playing) {
+          s.angle += s.speed * (1 + highMid * 2.2 + treble * 3.8);
+        }
         const r = baseR * (s.dist + sub * 0.12 + kick * 0.08);
         const sx = cx + Math.cos(s.angle) * r * 1.2;
         const sy = cy + Math.sin(s.angle) * r * 0.82;
@@ -7476,8 +7474,10 @@
 
     ensureHorizonCache(W, H, cx, hy, sunR, hPal, currentSkin);
 
-    horizonTime += 0.018 + bassAvg * 0.012;
-    horizonGridScroll = (horizonGridScroll + 0.013 + (playing ? bassAvg * 0.022 : 0)) % 1;
+    if (playing) {
+      horizonTime += 0.018 + bassAvg * 0.012;
+      horizonGridScroll = (horizonGridScroll + 0.013 + bassAvg * 0.022) % 1;
+    }
 
     // 1. Night Sky
     ctx.fillStyle = horizonSkyGrad;
@@ -7492,7 +7492,7 @@
     }
 
     // 3. Sun outer bloom + scanline sun disc
-    const breath = playing ? bassAvg : (0.14 + 0.08 * Math.sin(horizonTime * 1.1));
+    const breath = playing ? bassAvg : 0.14;
     const bloomR = sunR * (1.55 + breath * 0.38);
     const bloom = ctx.createRadialGradient(cx, sunY, sunR * 0.35, cx, sunY, bloomR);
     bloom.addColorStop(0, `rgba(${bR}, ${bG}, ${bB}, ${(0.36 + breath * 0.28).toFixed(2)})`);
@@ -7523,8 +7523,7 @@
         const hill = 0.12 + smoothVal * 0.88 + 0.08 * Math.sin(u * 10 + horizonTime * 1.4);
         target = hill * edgeEnv * maxPeak;
       } else {
-        const wave = 0.24 + 0.16 * Math.sin(u * 9.0 + horizonTime * 0.9) + 0.10 * Math.cos(u * 15.0 - horizonTime * 0.6);
-        target = wave * edgeEnv * maxPeak;
+        target = 0.22 * edgeEnv * maxPeak;
       }
       horizonRidge[i] += (target - horizonRidge[i]) * 0.22;
     }
@@ -7928,30 +7927,38 @@
     }
     vizFadeAlpha = Math.min(1, vizFadeAlpha + (isPlaying ? 0.14 : 0.25));
     vizCanvas.style.opacity = vizFadeAlpha.toFixed(3);
-    scheduleViz(vizFadeAlpha < 1);
 
     const spActive = spotifyMode && spotifyState.playing;
+    const vizPlaying = spActive || isPlaying;
     const reactive = audioEngine.update(
       spActive ? null : (isPlaying ? analyser : null),
-      spActive || isPlaying,
+      vizPlaying,
       spActive ? extFreqData : null,
       spActive ? extWaveData : null,
       spActive ? null : (isPlaying ? sideAnalyser : null)
     );
 
+    if (vizPlaying || vizFadeAlpha < 1 || reactive.bass > 0.005 || reactive.highMid > 0.005 || reactive.kickImpulse > 0.005 || ncsSmoothFreq[1] > 0.005) {
+      scheduleViz(vizFadeAlpha < 1);
+    }
+
     if (reactive.timeData) {
       waveData = reactive.timeData;
-    } else {
+    } else if (vizPlaying) {
       for (let i = 0; i < waveData.length; i++) {
         waveData[i] = 128 + Math.sin(phase * 2.4 + i * 0.09) * 14 * Math.sin((i / waveData.length) * Math.PI);
       }
+    } else {
+      waveData.fill(128);
     }
 
     const bassAvg = Math.min(1, reactive.bass * 0.72 + reactive.kickImpulse * 0.28);
-    phase += 0.024 + reactive.highMid * 0.045 + reactive.bass * 0.02;
+    if (vizPlaying) {
+      phase += 0.024 + reactive.highMid * 0.045 + reactive.bass * 0.02;
+    }
 
     // Pulse visible wing speaker cones to the bass & kick!
-    if (isPlaying || spActive) {
+    if (vizPlaying) {
       const bump = 1 + bassAvg * 0.15;
       if (Math.abs(bump - lastConeBump) > 0.015) {
         lastConeBump = bump;
@@ -7963,6 +7970,10 @@
           for (let i = 0; i < plCones.length; i++) plCones[i].style.transform = tf;
         }
       }
+    } else if (lastConeBump !== 1) {
+      lastConeBump = 1;
+      for (let i = 0; i < eqCones.length; i++) eqCones[i].style.transform = "";
+      for (let i = 0; i < plCones.length; i++) plCones[i].style.transform = "";
     }
 
     if (mode === "Xbox Smoke") {
@@ -8040,7 +8051,9 @@
     } else if (mode === "Fire") {
       const cols = 38, cw = W / cols;
       for (let i = 0; i < cols; i++) {
-        const fh = Math.max(10, (vizBins[(i * 2) % 64] / 255) * (0.75 + Math.sin(phase * 7 + i * 1.4) * 0.25) * H * 0.78);
+        const fh = vizPlaying
+          ? Math.max(10, (vizBins[(i * 2) % 64] / 255) * (0.75 + Math.sin(phase * 7 + i * 1.4) * 0.25) * H * 0.78)
+          : Math.max(4, (vizBins[(i * 2) % 64] / 255) * H * 0.78);
         const g = ctx.createLinearGradient(0, H, 0, H - fh);
         g.addColorStop(0, "#fff7ed"); g.addColorStop(0.28, pal.primary); g.addColorStop(0.68, pal.secondary); g.addColorStop(1, "transparent");
         ctx.fillStyle = g; ctx.fillRect(i * cw, H - fh, cw + 1, fh);
